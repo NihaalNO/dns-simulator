@@ -1,0 +1,110 @@
+import type {
+  AnalyticsDistribution,
+  AnalyticsOverview,
+  AnalyticsQueryItem,
+  AppSettings,
+  CacheCompareResponse,
+  CacheEntry,
+  CacheStats,
+  FailureScenario,
+  FailureSimulationResponse,
+  HealthResponse,
+  LookupResponse,
+  RecordType,
+  ResolutionMode,
+  SimulateResponse,
+} from "../types/dns";
+
+export const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ||
+  "http://localhost:8000";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers || {}),
+    },
+    ...init,
+  });
+
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const body = await res.json();
+      if (body?.detail) {
+        detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      }
+    } catch {
+      // ignore JSON parse error
+    }
+    throw new Error(detail);
+  }
+
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  health: () => request<HealthResponse>("/api/health"),
+
+  lookup: (domain: string, type: RecordType, resolver?: string, bypassCache = false) => {
+    const params = new URLSearchParams({
+      domain,
+      type,
+      bypass_cache: String(bypassCache),
+    });
+    if (resolver) params.set("resolver", resolver);
+    return request<LookupResponse>(`/api/dns/lookup?${params.toString()}`);
+  },
+
+  simulate: (domain: string, recordType: RecordType, mode: ResolutionMode) =>
+    request<SimulateResponse>("/api/dns/simulate", {
+      method: "POST",
+      body: JSON.stringify({ domain, record_type: recordType, mode }),
+    }),
+
+  getCacheEntries: () => request<CacheEntry[]>("/api/dns/cache"),
+  clearCache: () => request<{ cleared_entries: number; message: string }>("/api/dns/cache", { method: "DELETE" }),
+  getCacheStats: () => request<CacheStats>("/api/dns/cache/stats"),
+  configureCache: (payload: {
+    enabled?: boolean;
+    ttl_override?: number | null;
+    clear_ttl_override?: boolean;
+  }) =>
+    request<CacheStats>("/api/dns/cache/configure", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  expireCache: (domain?: string, recordType?: RecordType) =>
+    request<{ expired_entries: number; message: string }>("/api/dns/cache/expire", {
+      method: "POST",
+      body: JSON.stringify({ domain: domain || null, record_type: recordType || null }),
+    }),
+  compareCache: (domain: string, type: RecordType) => {
+    const params = new URLSearchParams({ domain, type });
+    return request<CacheCompareResponse>(`/api/dns/cache/compare?${params.toString()}`, {
+      method: "POST",
+    });
+  },
+
+  simulateFailure: (domain: string, scenario: FailureScenario, recordType: RecordType) =>
+    request<FailureSimulationResponse>("/api/dns/failure-simulation", {
+      method: "POST",
+      body: JSON.stringify({ domain, scenario, record_type: recordType }),
+    }),
+
+  getAnalyticsOverview: () => request<AnalyticsOverview>("/api/analytics/overview"),
+  getAnalyticsQueries: (limit = 50, sourceType?: string) => {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (sourceType) params.set("source_type", sourceType);
+    return request<AnalyticsQueryItem[]>(`/api/analytics/queries?${params.toString()}`);
+  },
+  getAnalyticsDistribution: () => request<AnalyticsDistribution>("/api/analytics/distribution"),
+
+  getSettings: () => request<AppSettings>("/api/settings"),
+  updateSettings: (payload: AppSettings) =>
+    request<AppSettings>("/api/settings", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+};
