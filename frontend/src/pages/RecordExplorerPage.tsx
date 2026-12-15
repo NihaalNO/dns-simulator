@@ -5,14 +5,14 @@ import { Badge, statusToVariant } from "../components/Badge";
 import type { LookupResponse, RecordType } from "../types/dns";
 
 const RECORD_META: { type: RecordType; title: string; desc: string }[] = [
-  { type: "A", title: "IPv4 Address", desc: "Maps a hostname to a 32-bit IPv4 address." },
-  { type: "AAAA", title: "IPv6 Address", desc: "Maps a hostname to a 128-bit IPv6 address." },
-  { type: "CNAME", title: "Canonical Name", desc: "Aliases one domain name to another target domain." },
-  { type: "MX", title: "Mail Exchange", desc: "Specifies mail servers and priorities for a domain." },
+  { type: "A", title: "IPv4 address", desc: "Maps a hostname to a 32-bit IPv4 address." },
+  { type: "AAAA", title: "IPv6 address", desc: "Maps a hostname to a 128-bit IPv6 address." },
+  { type: "CNAME", title: "Canonical name", desc: "Aliases one domain name to another target domain." },
+  { type: "MX", title: "Mail exchange", desc: "Specifies mail servers and priorities for a domain." },
   { type: "NS", title: "Nameserver", desc: "Delegates a DNS zone to authoritative nameservers." },
-  { type: "TXT", title: "Text Record", desc: "Holds arbitrary text (SPF, DKIM, domain verification)." },
-  { type: "SOA", title: "Start of Authority", desc: "Zone metadata: primary NS, admin email, serial, timers." },
-  { type: "PTR", title: "Pointer (Reverse DNS)", desc: "Maps a public IP address back to a hostname." },
+  { type: "TXT", title: "Text record", desc: "Holds arbitrary text (SPF, DKIM, domain verification)." },
+  { type: "SOA", title: "Start of authority", desc: "Zone metadata: primary NS, admin email, serial, timers." },
+  { type: "PTR", title: "Pointer (reverse DNS)", desc: "Maps a public IP address back to a hostname." },
 ];
 
 export const RecordExplorerPage: React.FC = () => {
@@ -41,9 +41,9 @@ export const RecordExplorerPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">DNS Record Explorer</h1>
-        <p className="mt-1 text-sm text-slate-500">
+      <div className="border-b-2 border-[var(--color-ink)] pb-5">
+        <h1 className="text-3xl text-[var(--color-ink)]">DNS record explorer</h1>
+        <p className="mt-1.5 text-sm text-[var(--color-ink-2)]">
           Inspect all 8 standard DNS record types with structured record-specific metadata and TTLs.
         </p>
       </div>
@@ -51,33 +51,35 @@ export const RecordExplorerPage: React.FC = () => {
       {/* Query Bar */}
       <form
         onSubmit={handleInspect}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col gap-3 sm:flex-row sm:items-end"
+        className="wf-card p-5 flex flex-col gap-3 sm:flex-row sm:items-end"
       >
         <div className="flex-1">
-          <label className="block text-xs font-medium text-slate-600 mb-1.5">
-            Target Domain {selectedType === "PTR" ? "(or Public IP)" : ""}
+          <label className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5">
+            Target domain {selectedType === "PTR" ? "(or public IP)" : ""}
           </label>
           <div className="relative">
-            <Globe className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Globe className="absolute left-3 top-2.5 h-4 w-4 text-[var(--color-muted)]" aria-hidden="true" />
             <input
               type="text"
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               placeholder="github.com"
-              className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="wf-input pl-9"
               required
             />
           </div>
         </div>
 
-        <div className="sm:w-48">
-          <label className="block text-xs font-medium text-slate-600 mb-1.5">Record Scope</label>
+        <div className="sm:w-56">
+          <label className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5">
+            Record scope
+          </label>
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value as RecordType | "ALL")}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            className="wf-input"
           >
-            <option value="ALL">All Forward Records</option>
+            <option value="ALL">All forward records</option>
             {RECORD_META.map((m) => (
               <option key={m.type} value={m.type}>
                 {m.type} — {m.title}
@@ -86,41 +88,35 @@ export const RecordExplorerPage: React.FC = () => {
           </select>
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-        >
-          <FileSearch className="h-4 w-4" />
-          {loading ? "Inspecting..." : "Inspect Records"}
+        <button type="submit" disabled={loading} className="wf-btn-primary">
+          <FileSearch className="h-4 w-4" aria-hidden="true" />
+          <span>{loading ? "Inspecting..." : "Inspect records"}</span>
         </button>
       </form>
 
       {/* Results */}
       {results.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div className="border-b border-slate-200 px-5 py-3.5 flex items-center gap-2">
-            <Layers className="h-4 w-4 text-blue-600" />
-            <h2 className="text-sm font-semibold text-slate-900">
-              Inspected Records for {domain}
-            </h2>
+        <div className="wf-card overflow-hidden">
+          <div className="border-b-2 border-[var(--color-ink)] px-5 py-3.5 flex items-center gap-2">
+            <Layers className="h-4 w-4 text-[var(--color-accent)]" aria-hidden="true" />
+            <h2 className="text-sm text-[var(--color-ink)]">Inspected records for {domain}</h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <table className="wf-table w-full text-left text-sm">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3 font-medium">Type</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Value / Details</th>
-                  <th className="px-4 py-3 font-medium">TTL</th>
-                  <th className="px-5 py-3 font-medium text-right">Latency</th>
+                  <th className="px-5 py-3">Type</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Value / details</th>
+                  <th className="px-4 py-3">TTL</th>
+                  <th className="px-5 py-3 text-right">Latency</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {results.flatMap((res) =>
                   res.records.length > 0 ? (
                     res.records.map((rec, idx) => (
-                      <tr key={`${res.record_type}-${idx}`} className="hover:bg-slate-50">
+                      <tr key={`${res.record_type}-${idx}`} className="hover:bg-[var(--color-paper)]">
                         <td className="px-5 py-3">
                           <Badge variant="blue">{rec.type}</Badge>
                         </td>
@@ -128,34 +124,38 @@ export const RecordExplorerPage: React.FC = () => {
                           <Badge variant={statusToVariant(res.status)}>{res.status}</Badge>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="font-mono text-xs text-slate-900 break-all">{rec.value}</div>
+                          <div className="text-xs font-extrabold text-[var(--color-ink)] break-all">
+                            {rec.value}
+                          </div>
                           {rec.details && (
-                            <div className="mt-1 text-[11px] text-slate-500 font-mono">
+                            <div className="mt-1 text-[11px] text-[var(--color-muted)]">
                               {Object.entries(rec.details)
                                 .map(([k, v]) => `${k}: ${String(v)}`)
-                                .join(" · ")}
+                                .join(" / ")}
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-slate-600">{rec.ttl}s</td>
-                        <td className="px-5 py-3 text-right font-mono text-xs text-slate-600">
+                        <td className="px-4 py-3 text-xs font-extrabold text-[var(--color-ink)]">
+                          {rec.ttl}s
+                        </td>
+                        <td className="px-5 py-3 text-right text-xs text-[var(--color-ink-2)]">
                           {res.latency_ms} ms
                         </td>
                       </tr>
                     ))
                   ) : (
-                    <tr key={res.record_type} className="bg-slate-50/40">
+                    <tr key={res.record_type} className="bg-[var(--color-paper)]">
                       <td className="px-5 py-3">
                         <Badge variant="slate">{res.record_type}</Badge>
                       </td>
                       <td className="px-4 py-3">
                         <Badge variant={statusToVariant(res.status)}>{res.status}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-[var(--color-muted)]">
                         {res.error_message || "No records returned"}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-400">—</td>
-                      <td className="px-5 py-3 text-right font-mono text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-[var(--color-muted)]">—</td>
+                      <td className="px-5 py-3 text-right text-xs text-[var(--color-muted)]">
                         {res.latency_ms} ms
                       </td>
                     </tr>
@@ -168,17 +168,14 @@ export const RecordExplorerPage: React.FC = () => {
       )}
 
       {/* Educational Reference Grid */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {RECORD_META.map((item) => (
-          <div
-            key={item.type}
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-          >
-            <div className="flex items-center justify-between">
+          <div key={item.type} className="wf-card p-4">
+            <div className="flex items-center justify-between gap-2">
               <Badge variant="blue">{item.type}</Badge>
-              <span className="text-xs font-medium text-slate-500">{item.title}</span>
+              <span className="text-xs font-extrabold text-[var(--color-ink)]">{item.title}</span>
             </div>
-            <p className="mt-2.5 text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+            <p className="mt-2.5 text-xs text-[var(--color-ink-2)] leading-relaxed">{item.desc}</p>
           </div>
         ))}
       </div>

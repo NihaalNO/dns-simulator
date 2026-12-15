@@ -72,64 +72,76 @@ export const CachePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b-2 border-[var(--color-ink)] pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">DNS Cache Simulator</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Inspect backend-persisted DNS cache entries, configure TTL overrides, simulate expiration, and compare HIT vs MISS latency.
+          <h1 className="text-3xl text-[var(--color-ink)]">DNS cache simulator</h1>
+          <p className="mt-1.5 text-sm text-[var(--color-ink-2)]">
+            Inspect backend DNS cache entries, configure TTL overrides, simulate expiration, and
+            compare HIT vs MISS latency.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={handleExpireAll}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 hover:bg-amber-100"
+            className="inline-flex items-center gap-1.5 border-2 border-[var(--color-ink)] bg-[var(--color-accent-2)] px-3.5 py-2 text-xs font-extrabold text-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-paper)] transition-colors duration-100"
           >
-            <Clock className="h-3.5 w-3.5" />
-            Simulate Expiration
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Simulate expiration</span>
           </button>
           <button
+            type="button"
             onClick={handleClear}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100"
+            className="wf-btn-secondary py-2 px-3.5 text-xs"
           >
-            <Trash2 className="h-3.5 w-3.5" />
-            Clear Cache
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Clear cache</span>
           </button>
         </div>
       </div>
 
-      {/* Cache Stats */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Cache Status</div>
-          <div className="mt-2 flex items-center justify-between">
+      {/* Cache Stats Strip */}
+      <div className="grid grid-cols-2 gap-0 border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] lg:grid-cols-5">
+        <div className="border-b-2 lg:border-b-0 border-r-2 border-[var(--color-ink)] p-4">
+          <div className="text-xs text-[var(--color-muted)]">Cache status</div>
+          <div className="mt-2 flex items-center justify-between gap-2">
             <Badge variant={stats?.enabled ? "green" : "red"}>
-              {stats?.enabled ? "ENABLED" : "DISABLED"}
+              {stats?.enabled ? "Enabled" : "Disabled"}
             </Badge>
             <button
+              type="button"
               onClick={handleToggleCache}
-              className="text-xs font-medium text-blue-600 hover:underline"
+              className="text-xs font-extrabold text-[var(--color-ink)] underline underline-offset-4 hover:text-[var(--color-accent)]"
             >
               Toggle
             </button>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Active / Total Entries</div>
-          <div className="mt-1.5 text-xl font-bold text-slate-900">
+
+        <div className="border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--color-ink)] p-4">
+          <div className="text-xs text-[var(--color-muted)]">Active / total</div>
+          <div className="mt-1.5 text-2xl font-extrabold text-[var(--color-ink)]">
             {stats?.active_entries ?? 0} / {stats?.total_entries ?? 0}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Cache Hits</div>
-          <div className="mt-1.5 text-xl font-bold text-emerald-600">{stats?.hits ?? 0}</div>
+
+        <div className="border-b-2 sm:border-b-0 border-r-2 border-[var(--color-ink)] p-4">
+          <div className="text-xs text-[var(--color-muted)]">Cache hits</div>
+          <div className="mt-1.5 text-2xl font-extrabold text-[var(--color-accent)]">
+            {stats?.hits ?? 0}
+          </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Cache Misses</div>
-          <div className="mt-1.5 text-xl font-bold text-amber-600">{stats?.misses ?? 0}</div>
+
+        <div className="border-r-2 border-[var(--color-ink)] p-4">
+          <div className="text-xs text-[var(--color-muted)]">Cache misses</div>
+          <div className="mt-1.5 text-2xl font-extrabold text-[var(--color-ink)]">
+            {stats?.misses ?? 0}
+          </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-xs text-slate-500">Hit Rate</div>
-          <div className="mt-1.5 text-xl font-bold text-blue-600">
+
+        <div className="wf-plate border-0 p-4">
+          <div className="text-xs text-[var(--color-rule)]">Hit rate</div>
+          <div className="mt-1.5 wf-figure-amber text-2xl">
             {stats?.hit_rate_percent ?? 0}%
           </div>
         </div>
@@ -137,13 +149,11 @@ export const CachePage: React.FC = () => {
 
       {/* TTL Configuration & Compare */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <form
-          onSubmit={handleApplyTtl}
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3"
-        >
-          <h2 className="text-sm font-semibold text-slate-900">TTL Override Configuration</h2>
-          <p className="text-xs text-slate-500">
-            Set a custom TTL (in seconds) for newly cached lookups, or leave blank to use upstream authoritative TTLs.
+        <form onSubmit={handleApplyTtl} className="wf-card p-5 space-y-3">
+          <h2 className="text-base text-[var(--color-ink)]">TTL override configuration</h2>
+          <p className="text-xs text-[var(--color-ink-2)]">
+            Set a custom TTL (seconds) for newly cached lookups, or leave blank to use upstream
+            authoritative TTLs.
           </p>
           <div className="flex gap-2">
             <input
@@ -153,32 +163,29 @@ export const CachePage: React.FC = () => {
               value={ttlInput}
               onChange={(e) => setTtlInput(e.target.value)}
               placeholder="Upstream TTL (default)"
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="wf-input flex-1"
             />
-            <button
-              type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-            >
+            <button type="submit" className="wf-btn-primary shrink-0">
               Apply TTL
             </button>
           </div>
         </form>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Compare Uncached (MISS) vs Cached (HIT)
+        <div className="wf-card p-5 space-y-3">
+          <h2 className="text-base text-[var(--color-ink)]">
+            Compare uncached (MISS) vs cached (HIT)
           </h2>
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
               value={compareDomain}
               onChange={(e) => setCompareDomain(e.target.value)}
-              className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="wf-input flex-1 min-w-[160px]"
             />
             <select
               value={compareType}
               onChange={(e) => setCompareType(e.target.value as RecordType)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="wf-input w-24 font-extrabold"
             >
               {["A", "AAAA", "MX", "NS", "TXT"].map((t) => (
                 <option key={t} value={t}>
@@ -190,32 +197,31 @@ export const CachePage: React.FC = () => {
               type="button"
               onClick={handleCompare}
               disabled={comparing}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="wf-btn-primary"
             >
-              <Zap className="h-4 w-4 text-amber-400" />
-              {comparing ? "Benchmarking..." : "Compare"}
+              <Zap className="h-4 w-4" aria-hidden="true" />
+              <span>{comparing ? "Benchmarking..." : "Compare"}</span>
             </button>
           </div>
 
           {comparison && (
-            <div className="grid grid-cols-3 gap-3 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs">
-              <div>
-                <div className="text-slate-500">Uncached (BYPASS)</div>
-                <div className="font-mono text-sm font-bold text-slate-900">
+            <div className="wf-band-ink grid grid-cols-3 gap-0 border-2 border-[var(--color-ink)] text-xs">
+              <div className="border-r-2 border-[var(--color-ink-rule)] p-3">
+                <div className="text-[var(--color-rule)]">Uncached</div>
+                <div className="mt-1 text-base font-extrabold text-[var(--color-paper)]">
                   {comparison.uncached_lookup.latency_ms} ms
                 </div>
               </div>
-              <div>
-                <div className="text-slate-500">Cached (HIT)</div>
-                <div className="font-mono text-sm font-bold text-emerald-600">
+              <div className="border-r-2 border-[var(--color-ink-rule)] p-3">
+                <div className="text-[var(--color-rule)]">Cached</div>
+                <div className="mt-1 wf-figure-amber text-base">
                   {comparison.cached_lookup.latency_ms} ms
                 </div>
               </div>
-              <div>
-                <div className="text-slate-500">Latency Saved</div>
-                <div className="font-mono text-sm font-bold text-blue-600">
+              <div className="p-3">
+                <div className="text-[var(--color-rule)]">Saved</div>
+                <div className="mt-1 wf-figure-amber text-base">
                   {comparison.latency_saved_ms} ms
-                  {comparison.speedup_factor ? ` (${comparison.speedup_factor}x)` : ""}
                 </div>
               </div>
             </div>
@@ -224,59 +230,60 @@ export const CachePage: React.FC = () => {
       </div>
 
       {/* Cached Entries Table */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+      <div className="wf-card overflow-hidden">
+        <div className="flex items-center justify-between border-b-2 border-[var(--color-ink)] px-5 py-3.5">
           <div className="flex items-center gap-2">
-            <Database className="h-4 w-4 text-blue-600" />
-            <h2 className="text-sm font-semibold text-slate-900">Backend DNS Cache Table</h2>
+            <Database className="h-4 w-4 text-[var(--color-accent)]" aria-hidden="true" />
+            <h2 className="text-sm text-[var(--color-ink)]">Backend DNS cache table</h2>
           </div>
           <button
+            type="button"
             onClick={loadCache}
-            className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"
+            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--color-ink)] underline underline-offset-4 hover:text-[var(--color-accent)]"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Live TTL Sync
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Sync TTL</span>
           </button>
         </div>
 
         {entries.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
-            Cache is currently empty. Run a DNS Lookup or Compare benchmark to populate entries.
+          <div className="p-8 text-center text-sm text-[var(--color-muted)]">
+            Cache is currently empty. Run a DNS lookup or benchmark to populate entries.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <table className="wf-table w-full text-left text-sm">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3 font-medium">Domain</th>
-                  <th className="px-4 py-3 font-medium">Type</th>
-                  <th className="px-4 py-3 font-medium">Cached Value</th>
-                  <th className="px-4 py-3 font-medium">Configured TTL</th>
-                  <th className="px-4 py-3 font-medium">Remaining TTL</th>
-                  <th className="px-5 py-3 font-medium text-right">State</th>
+                  <th className="px-5 py-3">Domain</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Cached value</th>
+                  <th className="px-4 py-3">Configured TTL</th>
+                  <th className="px-4 py-3">Remaining TTL</th>
+                  <th className="px-5 py-3 text-right">State</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {entries.map((entry) => (
-                  <tr key={`${entry.domain}-${entry.record_type}`} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-mono text-xs font-medium text-slate-900">
+                  <tr key={`${entry.domain}-${entry.record_type}`} className="hover:bg-[var(--color-paper)]">
+                    <td className="px-5 py-3 text-xs font-extrabold text-[var(--color-ink)]">
                       {entry.domain}
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant="blue">{entry.record_type}</Badge>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600 max-w-xs truncate">
+                    <td className="px-4 py-3 text-xs text-[var(--color-ink-2)] max-w-xs truncate">
                       {entry.records[0]?.value || "—"}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                    <td className="px-4 py-3 text-xs text-[var(--color-ink-2)]">
                       {entry.ttl_seconds}s
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                    <td className="px-4 py-3 text-xs font-extrabold text-[var(--color-ink)]">
                       {entry.remaining_ttl_seconds}s
                     </td>
                     <td className="px-5 py-3 text-right">
                       <Badge variant={statusToVariant(entry.is_expired ? "MISS" : "HIT")}>
-                        {entry.is_expired ? "EXPIRED" : "ACTIVE"}
+                        {entry.is_expired ? "Expired" : "Active"}
                       </Badge>
                     </td>
                   </tr>

@@ -35,7 +35,7 @@ export const SettingsPage: React.FC = () => {
     try {
       const updated = await api.updateSettings(settings);
       setSettings(updated);
-      setSavedMsg("Settings saved and applied to backend.");
+      setSavedMsg("Settings saved and applied to your workspace.");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to save settings.");
     } finally {
@@ -45,75 +45,76 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Settings</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Configure default DNS resolver, caching behavior, simulation speed, and inspect backend connectivity.
+      <div className="border-b-2 border-[var(--color-ink)] pb-5">
+        <h1 className="text-3xl text-[var(--color-ink)]">Settings</h1>
+        <p className="mt-1.5 text-sm text-[var(--color-ink-2)]">
+          Configure your default DNS resolver, caching behavior, simulation speed, and inspect
+          backend connectivity.
         </p>
       </div>
 
-      {/* Connection Status Card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Server className="h-4 w-4 text-blue-600" />
-            Backend & Persistence Status
+      {/* Connection Status Plate */}
+      <div className="wf-plate p-5 space-y-4">
+        <div className="flex items-center justify-between border-b-2 border-[var(--color-ink-rule)] pb-3">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--color-paper)]">
+            <Server className="h-4 w-4 text-[var(--color-accent-2)]" aria-hidden="true" />
+            <span>Backend and persistence status</span>
           </div>
           <Badge variant={health ? "green" : "red"}>
-            {health ? "API ONLINE" : "API OFFLINE"}
+            {health ? "API online" : "API offline"}
           </Badge>
         </div>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-            <div className="text-slate-500">PostgreSQL Persistence</div>
-            <div className="mt-1 font-medium text-slate-900 flex items-center gap-1.5">
-              <Database className="h-3.5 w-3.5 text-blue-600" />
-              {health?.database_connected
-                ? "Connected (Supabase / PostgreSQL)"
-                : "Local Demonstration Mode (In-Memory)"}
+          <div className="border-2 border-[var(--color-ink-rule)] bg-[var(--color-ink-2)] p-3">
+            <div className="text-[var(--color-rule)]">PostgreSQL persistence</div>
+            <div className="mt-1 font-extrabold text-[var(--color-accent-2)] flex items-center gap-1.5">
+              <Database className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {health?.database_connected
+                  ? "Connected (Supabase / PostgreSQL)"
+                  : "In-Memory Persistence"}
+              </span>
             </div>
           </div>
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-            <div className="text-slate-500">Frontend Supabase Client</div>
-            <div className="mt-1 font-medium text-slate-900">
-              {isSupabaseConfigured ? "Configured (Anon Key)" : "Not Configured (Optional)"}
+          <div className="border-2 border-[var(--color-ink-rule)] bg-[var(--color-ink-2)] p-3">
+            <div className="text-[var(--color-rule)]">Frontend Supabase client</div>
+            <div className="mt-1 font-extrabold text-[var(--color-paper)]">
+              {isSupabaseConfigured ? "Configured (Anon key)" : "Not configured (optional)"}
             </div>
           </div>
         </div>
       </div>
 
       {/* Settings Form */}
-      <form
-        onSubmit={handleSave}
-        className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5"
-      >
+      <form onSubmit={handleSave} className="wf-card p-6 space-y-5">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Default Public DNS Resolver IP
+            <label className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5">
+              Default public DNS resolver IP
             </label>
             <input
               type="text"
               value={settings.dns_resolver}
               onChange={(e) => setSettings({ ...settings, dns_resolver: e.target.value })}
               placeholder="8.8.8.8"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
+              className="wf-input"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Only public unicast resolver IPs are permitted (e.g., 8.8.8.8, 1.1.1.1, 9.9.9.9).
+            <p className="mt-1.5 text-[11px] text-[var(--color-muted)]">
+              Only public unicast resolver IPs are permitted (8.8.8.8, 1.1.1.1, 9.9.9.9).
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Default Record Type
+            <label className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5">
+              Default record type
             </label>
             <select
               value={settings.default_record_type}
               onChange={(e) =>
                 setSettings({ ...settings, default_record_type: e.target.value as RecordType })
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="wf-input font-extrabold"
             >
               {["A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "PTR"].map((t) => (
                 <option key={t} value={t}>
@@ -124,8 +125,8 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Cache TTL Override (seconds)
+            <label className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5">
+              Cache TTL override (seconds)
             </label>
             <input
               type="number"
@@ -138,14 +139,14 @@ export const SettingsPage: React.FC = () => {
                   cache_ttl_override: e.target.value ? Number(e.target.value) : null,
                 })
               }
-              placeholder="Leave blank to use upstream TTL"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              placeholder="Upstream TTL (default)"
+              className="wf-input"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Visualizer Step Speed (ms)
+            <label className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5">
+              Visualizer step speed (ms)
             </label>
             <input
               type="number"
@@ -156,42 +157,38 @@ export const SettingsPage: React.FC = () => {
               onChange={(e) =>
                 setSettings({ ...settings, simulation_speed_ms: Number(e.target.value) })
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="wf-input"
             />
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+        <label className="flex items-center gap-2.5 text-sm font-medium text-[var(--color-ink)] cursor-pointer">
           <input
             type="checkbox"
             checked={settings.cache_enabled}
             onChange={(e) => setSettings({ ...settings, cache_enabled: e.target.checked })}
-            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="h-4 w-4 border-2 border-[var(--color-ink)] accent-[var(--color-accent)]"
           />
-          Enable Backend DNS Response Caching
+          <span>Enable backend DNS response caching</span>
         </label>
 
         {savedMsg && (
-          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            {savedMsg}
+          <div className="flex items-center gap-2 border-2 border-[var(--color-ink)] bg-emerald-100 px-3 py-2 text-xs font-extrabold text-[var(--color-ink)]">
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            <span>{savedMsg}</span>
           </div>
         )}
 
         {errorMsg && (
-          <div className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+          <div className="border-2 border-[var(--color-ink)] bg-rose-100 px-3 py-2 text-xs font-extrabold text-[var(--color-ink)]">
             {errorMsg}
           </div>
         )}
 
         <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-          >
-            <Save className="h-4 w-4" />
-            {saving ? "Saving..." : "Save Settings"}
+          <button type="submit" disabled={saving} className="wf-btn-primary">
+            <Save className="h-4 w-4" aria-hidden="true" />
+            <span>{saving ? "Saving..." : "Save settings"}</span>
           </button>
         </div>
       </form>

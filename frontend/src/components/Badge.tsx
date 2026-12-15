@@ -3,12 +3,12 @@ import React from "react";
 type Variant = "blue" | "green" | "red" | "amber" | "slate" | "purple";
 
 const STYLES: Record<Variant, string> = {
-  blue: "bg-blue-50 text-blue-700 border-blue-200",
-  green: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  red: "bg-rose-50 text-rose-700 border-rose-200",
-  amber: "bg-amber-50 text-amber-700 border-amber-200",
-  slate: "bg-slate-100 text-slate-700 border-slate-200",
-  purple: "bg-violet-50 text-violet-700 border-violet-200",
+  blue: "border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]",
+  green: "border-[var(--color-ink)] bg-emerald-100 text-[var(--color-ink)]",
+  red: "border-[var(--color-ink)] bg-rose-100 text-[var(--color-ink)]",
+  amber: "border-[var(--color-ink)] bg-[var(--color-accent-2)] text-[var(--color-ink)]",
+  slate: "border-[var(--color-ink)] bg-[var(--color-paper-2)] text-[var(--color-ink)]",
+  purple: "border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-accent-2)]",
 };
 
 export const Badge: React.FC<{
@@ -17,7 +17,7 @@ export const Badge: React.FC<{
   className?: string;
 }> = ({ children, variant = "slate", className = "" }) => (
   <span
-    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${STYLES[variant]} ${className}`}
+    className={`inline-flex items-center gap-1 border-2 px-2 py-0.5 text-xs font-extrabold leading-tight ${STYLES[variant]} ${className}`}
   >
     {children}
   </span>

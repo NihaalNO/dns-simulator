@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BarChart3, CheckCircle2, Clock, Database, XCircle } from "lucide-react";
+import { BarChart3 } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -17,7 +17,7 @@ import {
 import { api } from "../lib/api";
 import type { AnalyticsDistribution, AnalyticsOverview } from "../types/dns";
 
-const PIE_COLORS = ["#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#64748b", "#ef4444"];
+const PIE_COLORS = ["#2563eb", "#161a26", "#0891b2", "#d97706", "#059669", "#dc2626", "#475569", "#1d4ed8"];
 
 export const AnalyticsPage: React.FC = () => {
   const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
@@ -37,72 +37,82 @@ export const AnalyticsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Analytics Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Real query telemetry, latency trends, cache efficiency, and record type distribution from persisted records.
+      <div className="border-b-2 border-[var(--color-ink)] pb-5">
+        <h1 className="text-3xl text-[var(--color-ink)]">Analytics dashboard</h1>
+        <p className="mt-1.5 text-sm text-[var(--color-ink-2)]">
+          Query telemetry, latency trends, cache efficiency, and record type distribution from your
+          persisted records.
         </p>
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {[
-          { label: "Total Lookups", value: overview?.total_queries ?? 0, icon: BarChart3 },
-          { label: "Successful (NOERROR)", value: overview?.successful_queries ?? 0, icon: CheckCircle2 },
-          { label: "Failed Queries", value: overview?.failed_queries ?? 0, icon: XCircle },
-          { label: "Avg Latency", value: `${overview?.avg_latency_ms ?? 0} ms`, icon: Clock },
-          {
-            label: "Cache Hits / Misses",
-            value: `${overview?.cache_hits ?? 0} / ${overview?.cache_misses ?? 0}`,
-            icon: Database,
-          },
-        ].map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <div key={kpi.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>{kpi.label}</span>
-                <Icon className="h-4 w-4 text-blue-600" />
-              </div>
-              <div className="mt-2 text-xl font-bold text-slate-900">
-                {loading ? "—" : kpi.value}
-              </div>
-            </div>
-          );
-        })}
+      <div className="grid grid-cols-2 gap-0 border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] lg:grid-cols-5">
+        <div className="wf-plate border-0 border-b-2 lg:border-b-0 border-r-2 border-[var(--color-ink)] p-4">
+          <div className="text-xs text-[var(--color-rule)]">Total lookups</div>
+          <div className="mt-1.5 wf-figure-amber text-2xl">
+            {loading ? "—" : overview?.total_queries ?? 0}
+          </div>
+        </div>
+        <div className="border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--color-ink)] p-4">
+          <div className="text-xs text-[var(--color-muted)]">Successful (NOERROR)</div>
+          <div className="mt-1.5 text-2xl font-extrabold text-[var(--color-ink)]">
+            {loading ? "—" : overview?.successful_queries ?? 0}
+          </div>
+        </div>
+        <div className="border-b-2 sm:border-b-0 border-r-2 border-[var(--color-ink)] p-4">
+          <div className="text-xs text-[var(--color-muted)]">Failed queries</div>
+          <div className="mt-1.5 text-2xl font-extrabold text-rose-700">
+            {loading ? "—" : overview?.failed_queries ?? 0}
+          </div>
+        </div>
+        <div className="border-r-2 border-[var(--color-ink)] p-4">
+          <div className="text-xs text-[var(--color-muted)]">Avg latency</div>
+          <div className="mt-1.5 text-2xl font-extrabold text-[var(--color-ink)]">
+            {loading ? "—" : `${overview?.avg_latency_ms ?? 0} ms`}
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-[var(--color-muted)]">Cache hits / misses</div>
+          <div className="mt-1.5 text-2xl font-extrabold text-[var(--color-accent)]">
+            {loading ? "—" : `${overview?.cache_hits ?? 0} / ${overview?.cache_misses ?? 0}`}
+          </div>
+        </div>
       </div>
 
       {!loading && !hasData ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <BarChart3 className="mx-auto h-10 w-10 text-slate-400" />
-          <h2 className="mt-3 text-base font-semibold text-slate-900">No Persisted Query Data Yet</h2>
-          <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
-            DomainFlow only displays analytics from real executed queries and simulations. Run a DNS lookup or simulation to populate these charts.
+        <div className="wf-card p-12 text-center">
+          <BarChart3 className="mx-auto h-10 w-10 text-[var(--color-muted)]" aria-hidden="true" />
+          <h2 className="mt-3 text-lg text-[var(--color-ink)]">No persisted query data yet</h2>
+          <p className="mt-1.5 text-sm text-[var(--color-ink-2)] max-w-md mx-auto">
+            DomainFlow displays analytics strictly from your executed queries and simulations. Run
+            a DNS lookup or simulation to populate these charts.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Top Queried Domains */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900 mb-4">
-              Most Frequently Queried Domains
+          <div className="wf-card p-5">
+            <h2 className="text-base text-[var(--color-ink)] border-b-2 border-[var(--color-ink)] pb-2.5 mb-4">
+              Most frequently queried domains
             </h2>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={distribution?.top_domains ?? []} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
-                  <YAxis dataKey="domain" type="category" width={130} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" />
+                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#475569" }} />
+                  <YAxis dataKey="domain" type="category" width={130} tick={{ fontSize: 11, fill: "#161a26" }} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#2563eb" radius={[0, 6, 6, 0]} />
+                  <Bar dataKey="count" fill="#2563eb" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           {/* Record Type Distribution */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900 mb-4">Record Type Distribution</h2>
+          <div className="wf-card p-5">
+            <h2 className="text-base text-[var(--color-ink)] border-b-2 border-[var(--color-ink)] pb-2.5 mb-4">
+              Record type distribution
+            </h2>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -113,9 +123,7 @@ export const AnalyticsPage: React.FC = () => {
                     cx="50%"
                     cy="50%"
                     outerRadius={88}
-                    label={({ name, percent }) =>
-                      `${name} ${(percent * 100).toFixed(0)}%`
-                    }
+                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                   >
                     {(distribution?.record_types ?? []).map((_, index) => (
                       <Cell key={index} fill={PIE_COLORS[index % PIE_COLORS.length]} />
@@ -128,29 +136,29 @@ export const AnalyticsPage: React.FC = () => {
           </div>
 
           {/* Activity Over Time */}
-          <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900 mb-4">
-              Query Activity Over Time (Success vs Failed)
+          <div className="lg:col-span-2 wf-card p-5">
+            <h2 className="text-base text-[var(--color-ink)] border-b-2 border-[var(--color-ink)] pb-2.5 mb-4">
+              Query activity over time (success vs failed)
             </h2>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={distribution?.activity_over_time ?? []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="bucket" tick={{ fontSize: 12 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" />
+                  <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: "#475569" }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#475569" }} />
                   <Tooltip />
                   <Area
                     type="monotone"
                     dataKey="success"
                     stackId="1"
-                    stroke="#10b981"
-                    fill="#d1fae5"
+                    stroke="#2563eb"
+                    fill="#dbeafe"
                   />
                   <Area
                     type="monotone"
                     dataKey="failed"
                     stackId="1"
-                    stroke="#ef4444"
+                    stroke="#dc2626"
                     fill="#fee2e2"
                   />
                 </AreaChart>

@@ -5,18 +5,18 @@ import { Badge, statusToVariant } from "../components/Badge";
 import type { FailureScenario, FailureSimulationResponse, RecordType } from "../types/dns";
 
 const SCENARIOS: { id: FailureScenario; label: string; desc: string }[] = [
-  { id: "dns_timeout", label: "DNS Timeout", desc: "Upstream server drops UDP/53 packets." },
+  { id: "dns_timeout", label: "DNS timeout", desc: "Upstream server drops UDP/53 packets." },
   {
     id: "unavailable_resolver",
-    label: "Unavailable Resolver",
+    label: "Unavailable resolver",
     desc: "Local stub cannot reach configured recursive resolver.",
   },
-  { id: "nxdomain", label: "NXDOMAIN Response", desc: "Domain does not exist in authoritative zone." },
-  { id: "servfail", label: "SERVFAIL Response", desc: "DNSSEC validation failure or lame delegation." },
-  { id: "expired_cache", label: "Expired Cache (TTL=0)", desc: "Stale cache entry forces upstream lookup." },
+  { id: "nxdomain", label: "NXDOMAIN response", desc: "Domain does not exist in authoritative zone." },
+  { id: "servfail", label: "SERVFAIL response", desc: "DNSSEC validation failure or lame delegation." },
+  { id: "expired_cache", label: "Expired cache (TTL=0)", desc: "Stale cache entry forces upstream lookup." },
   {
     id: "misconfigured_domain",
-    label: "Misconfigured Domain",
+    label: "Misconfigured domain",
     desc: "Circular CNAME loop or missing apex A/AAAA record.",
   },
 ];
@@ -40,19 +40,18 @@ export const FailureSimulatorPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            DNS Failure Simulator
-          </h1>
-          <Badge variant="purple">Isolated Simulation</Badge>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b-2 border-[var(--color-ink)] pb-5">
+        <div>
+          <h1 className="text-3xl text-[var(--color-ink)]">DNS failure simulator</h1>
+          <p className="mt-1.5 text-sm text-[var(--color-ink-2)]">
+            Simulate common DNS failure modes in isolation to study root causes, browser symptoms,
+            and remediation steps.
+          </p>
         </div>
-        <p className="mt-1 text-sm text-slate-500">
-          Safely simulate common DNS failure modes to understand root causes, browser symptoms, and remediation steps without affecting live DNS lookups.
-        </p>
+        <Badge variant="purple">Isolated simulation</Badge>
       </div>
 
-      {/* Scenario Selector */}
+      {/* Scenario Selector Cells */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {SCENARIOS.map((s) => {
           const active = scenario === s.id;
@@ -61,41 +60,54 @@ export const FailureSimulatorPage: React.FC = () => {
               key={s.id}
               type="button"
               onClick={() => setScenario(s.id)}
-              className={`rounded-xl border p-4 text-left transition-all ${
+              className={`border-2 border-[var(--color-ink)] p-4 text-left transition-colors duration-100 ${
                 active
-                  ? "border-blue-600 bg-blue-50/60 ring-2 ring-blue-500/20"
-                  : "border-slate-200 bg-white hover:border-slate-300"
+                  ? "bg-[var(--color-ink)] text-[var(--color-paper)]"
+                  : "bg-[var(--color-paper-3)] text-[var(--color-ink)] hover:bg-[var(--color-paper)]"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-slate-900">{s.label}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-extrabold">{s.label}</span>
                 <AlertTriangle
-                  className={`h-4 w-4 ${active ? "text-blue-600" : "text-slate-400"}`}
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? "text-[var(--color-accent-2)]" : "text-[var(--color-muted)]"
+                  }`}
+                  aria-hidden="true"
                 />
               </div>
-              <p className="mt-1.5 text-xs text-slate-600">{s.desc}</p>
+              <p
+                className={`mt-1.5 text-xs ${
+                  active ? "text-[var(--color-rule)]" : "text-[var(--color-ink-2)]"
+                }`}
+              >
+                {s.desc}
+              </p>
             </button>
           );
         })}
       </div>
 
       {/* Run Bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm flex flex-wrap items-end gap-3">
+      <div className="wf-card p-5 flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-xs font-medium text-slate-600 mb-1">Target Domain</label>
+          <label className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5">
+            Target domain
+          </label>
           <input
             type="text"
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="wf-input"
           />
         </div>
         <div className="w-32">
-          <label className="block text-xs font-medium text-slate-600 mb-1">Record Type</label>
+          <label className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5">
+            Record type
+          </label>
           <select
             value={recordType}
             onChange={(e) => setRecordType(e.target.value as RecordType)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="wf-input font-extrabold"
           >
             {["A", "AAAA", "CNAME", "MX", "NS", "TXT"].map((t) => (
               <option key={t} value={t}>
@@ -108,64 +120,65 @@ export const FailureSimulatorPage: React.FC = () => {
           type="button"
           onClick={handleSimulate}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-5 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+          className="wf-btn-primary"
         >
-          <ShieldAlert className="h-4 w-4" />
-          {loading ? "Simulating..." : "Run Failure Simulation"}
+          <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+          <span>{loading ? "Simulating..." : "Run failure simulation"}</span>
         </button>
       </div>
 
       {/* Simulation Output */}
       {result && (
-        <div className="space-y-4">
-          <div className="rounded-xl border border-rose-200 bg-white p-5 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900">{result.title}</h2>
-                <p className="text-sm text-slate-600 mt-0.5">{result.summary}</p>
+        <div className="wf-card p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--color-ink)] pb-4">
+            <div>
+              <h2 className="text-xl text-[var(--color-ink)]">{result.title}</h2>
+              <p className="text-sm text-[var(--color-ink-2)] mt-1">{result.summary}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="purple">Simulated</Badge>
+              <Badge variant={statusToVariant(result.response_status)}>
+                {result.response_status}
+              </Badge>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="border-2 border-[var(--color-ink)] bg-[var(--color-paper)] p-4">
+              <div className="text-xs font-extrabold text-[var(--color-ink)]">
+                Why resolution failed
               </div>
-              <div className="flex items-center gap-2">
-                <Badge variant="purple">SIMULATED</Badge>
-                <Badge variant={statusToVariant(result.response_status)}>
-                  {result.response_status}
-                </Badge>
-              </div>
+              <p className="mt-2 text-xs text-[var(--color-ink-2)] leading-relaxed">
+                {result.why_it_failed}
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-lg bg-slate-50 border border-slate-200 p-4">
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Why Resolution Failed
-                </div>
-                <p className="mt-2 text-xs text-slate-700 leading-relaxed">
-                  {result.why_it_failed}
-                </p>
+            <div className="border-2 border-[var(--color-ink)] bg-rose-100 p-4">
+              <div className="text-xs font-extrabold text-[var(--color-ink)]">
+                User / browser consequence
               </div>
-
-              <div className="rounded-lg bg-rose-50/70 border border-rose-200 p-4">
-                <div className="text-xs font-semibold uppercase tracking-wider text-rose-700">
-                  User / Browser Consequence
-                </div>
-                <p className="mt-2 text-xs text-rose-900 leading-relaxed">
-                  {result.user_consequence}
-                </p>
-              </div>
+              <p className="mt-2 text-xs text-[var(--color-ink)] leading-relaxed">
+                {result.user_consequence}
+              </p>
             </div>
+          </div>
 
-            <div className="rounded-lg bg-emerald-50/60 border border-emerald-200 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                <Wrench className="h-3.5 w-3.5" />
-                Troubleshooting & Remediation
-              </div>
-              <ul className="mt-2 space-y-1.5 text-xs text-emerald-900">
-                {result.remediation.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-600" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+          <div className="wf-plate p-4">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[var(--color-accent-2)]">
+              <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Troubleshooting and remediation</span>
             </div>
+            <ul className="mt-3 space-y-2 text-xs text-[var(--color-paper)]">
+              {result.remediation.map((item, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[var(--color-accent-2)]"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       )}

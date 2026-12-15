@@ -14,16 +14,14 @@
   html,
   body {
     overflow-x: clip;
-  }
-
-  body {
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
   }
 }
 
-/* Wayfind Home Surface */
+/* Wayfind Shared Surface & Typography System */
 .wf-page {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
@@ -34,10 +32,13 @@
 
 .wf-page h1,
 .wf-page h2,
-.wf-page h3 {
+.wf-page h3,
+.wf-app h1,
+.wf-app h2,
+.wf-app h3 {
   font-family: var(--font-display);
   font-weight: 800;
-  line-height: 0.98;
+  line-height: 1.02;
   letter-spacing: var(--tracking-display);
   overflow-wrap: break-word;
   min-width: 0;
@@ -59,8 +60,29 @@
   border: var(--rule-bar) solid var(--color-ink);
 }
 
+.wf-card {
+  border: var(--rule-bar) solid var(--color-ink);
+  background-color: var(--color-paper-3);
+}
+
 .wf-hair {
   border-color: var(--color-rule);
+}
+
+.wf-input {
+  width: 100%;
+  border: var(--rule-bar) solid var(--color-ink);
+  background-color: var(--color-paper-3);
+  color: var(--color-ink);
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.wf-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .wf-btn-primary {
@@ -68,7 +90,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.85rem 1.35rem;
+  padding: 0.75rem 1.25rem;
   background-color: var(--color-accent);
   border: var(--rule-bar) solid var(--color-accent);
   color: var(--color-accent-ink);
@@ -79,9 +101,14 @@
   transition: background-color 120ms steps(1), border-color 120ms steps(1);
 }
 
-.wf-btn-primary:hover {
+.wf-btn-primary:hover:not(:disabled) {
   background-color: var(--color-ink);
   border-color: var(--color-ink);
+}
+
+.wf-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .wf-btn-secondary {
@@ -89,7 +116,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.85rem 1.35rem;
+  padding: 0.75rem 1.25rem;
   background-color: var(--color-paper-3);
   border: var(--rule-bar) solid var(--color-ink);
   color: var(--color-ink);
@@ -100,9 +127,14 @@
   transition: background-color 120ms steps(1), color 120ms steps(1);
 }
 
-.wf-btn-secondary:hover {
+.wf-btn-secondary:hover:not(:disabled) {
   background-color: var(--color-ink);
   color: var(--color-paper);
+}
+
+.wf-btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .wf-btn-primary:focus-visible,
@@ -110,7 +142,11 @@
 .wf-page a:focus-visible,
 .wf-page button:focus-visible,
 .wf-page input:focus-visible,
-.wf-page select:focus-visible {
+.wf-page select:focus-visible,
+.wf-app a:focus-visible,
+.wf-app button:focus-visible,
+.wf-app input:focus-visible,
+.wf-app select:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -135,10 +171,17 @@
   background-color: var(--color-paper-2);
 }
 
-.react-flow__node {
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+.wf-table th {
+  border-bottom: var(--rule-bar) solid var(--color-ink);
+  font-weight: 500;
+  color: var(--color-muted);
+  font-size: 0.75rem;
 }
 
-.wf-page .react-flow__node {
+.wf-table td {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.react-flow__node {
   font-family: var(--font-body);
 }

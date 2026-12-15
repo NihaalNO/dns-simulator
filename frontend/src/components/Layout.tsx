@@ -66,19 +66,21 @@ export const Layout: React.FC = () => {
   }, []);
 
   const SidebarContent = () => (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 px-3 py-5">
+    <div className="flex h-full flex-col justify-between bg-[var(--color-paper-3)] border-r-2 border-[var(--color-ink)] px-3.5 py-5">
       <div>
-        <div className="flex items-center gap-3 px-2 pb-6">
-          <DomainFlowLogo size={34} />
+        <Link to="/" className="flex items-center gap-3 px-2 pb-6">
+          <DomainFlowLogo size={32} />
           <div className="min-w-0">
-            <div className="text-base font-semibold tracking-tight text-slate-900">DomainFlow</div>
-            <div className="text-[11px] leading-tight text-slate-500 truncate">
-              DNS Resolution Simulator
+            <div className="text-base font-extrabold tracking-tight text-[var(--color-ink)]">
+              DomainFlow
+            </div>
+            <div className="text-[11px] leading-tight text-[var(--color-muted)] truncate">
+              DNS Protocol Lab
             </div>
           </div>
-        </div>
+        </Link>
 
-        <nav className="space-y-1">
+        <nav aria-label="Workspace navigation" className="space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -88,14 +90,14 @@ export const Layout: React.FC = () => {
                 end={item.end}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  `flex items-center gap-3 border-2 px-3 py-2 text-xs font-extrabold transition-colors duration-100 ${
                     isActive
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
+                      : "border-transparent text-[var(--color-ink)] hover:border-[var(--color-ink)] hover:bg-[var(--color-paper)]"
                   }`
                 }
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{item.label}</span>
               </NavLink>
             );
@@ -103,33 +105,39 @@ export const Layout: React.FC = () => {
         </nav>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-        <div className="flex items-center justify-between font-medium text-slate-700">
+      <div className="wf-plate p-3.5 text-xs space-y-1.5">
+        <div className="flex items-center justify-between font-extrabold text-[var(--color-paper)]">
           <span className="flex items-center gap-1.5">
-            <Activity className="h-3.5 w-3.5 text-blue-600" />
-            Backend Status
+            <Activity className="h-3.5 w-3.5 text-[var(--color-accent-2)]" aria-hidden="true" />
+            <span>Backend</span>
           </span>
           <span
-            className={`h-2 w-2 rounded-full ${
-              healthError ? "bg-rose-500" : health ? "bg-emerald-500" : "bg-amber-400"
+            className={`px-1.5 py-0.5 text-[11px] font-extrabold ${
+              healthError
+                ? "bg-rose-200 text-[var(--color-ink)]"
+                : health
+                ? "bg-[var(--color-accent-2)] text-[var(--color-ink)]"
+                : "bg-[var(--color-ink-2)] text-[var(--color-paper)]"
             }`}
-          />
+          >
+            {healthError ? "Offline" : health ? "Online" : "Checking"}
+          </span>
         </div>
-        <div className="mt-1.5 text-slate-500">
+        <div className="text-[var(--color-rule)]">
           {healthError
-            ? "Offline — start FastAPI server"
+            ? "Start FastAPI on port 8000"
             : health
             ? health.database_connected
-              ? "Connected · PostgreSQL"
-              : "Connected · Local Demo Mode"
-            : "Checking connection..."}
+              ? "PostgreSQL persistence"
+              : "In-memory persistence"
+            : "Connecting..."}
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+    <div className="wf-app min-h-screen flex bg-[var(--color-paper)] text-[var(--color-ink)]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
         <SidebarContent />
@@ -138,14 +146,18 @@ export const Layout: React.FC = () => {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-900/30" onClick={() => setMobileOpen(false)} />
+          <div
+            className="fixed inset-0 bg-[var(--color-ink)]/40"
+            onClick={() => setMobileOpen(false)}
+          />
           <div className="relative w-64 max-w-full h-full z-10">
             <button
+              type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-4 rounded-md p-1 text-slate-500 hover:bg-slate-100"
+              className="absolute right-3 top-4 border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-1 text-[var(--color-ink)]"
               aria-label="Close navigation"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
             <SidebarContent />
           </div>
@@ -154,54 +166,36 @@ export const Layout: React.FC = () => {
 
       {/* Main Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 backdrop-blur px-4 py-3 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-4 py-3 lg:px-8">
+          <div className="flex items-center gap-3 min-w-0">
             <button
+              type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="border-2 border-[var(--color-ink)] bg-[var(--color-paper)] p-1.5 text-[var(--color-ink)] lg:hidden shrink-0"
               aria-label="Open navigation"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium">
+            <p className="text-xs text-[var(--color-muted)] font-medium truncate">
               Understand the Internet, One DNS Query at a Time.
             </p>
           </div>
-          <div className="flex items-center gap-2.5">
-            {health && !health.database_connected && (
-              <span className="hidden md:inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-                Local Demo Mode (In-Memory)
-              </span>
-            )}
-            {user ? (
-              <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
-                  <UserIcon className="h-3.5 w-3.5 text-blue-600" />
-                  {user.full_name}
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            {user && (
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap border-2 border-[var(--color-ink)] bg-[var(--color-paper)] px-2.5 py-1 text-xs font-extrabold text-[var(--color-ink)]">
+                  <UserIcon className="h-3.5 w-3.5 text-[var(--color-accent)] shrink-0" aria-hidden="true" />
+                  <span>{user.full_name}</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-2.5 py-1 text-xs font-extrabold text-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-paper)] transition-colors duration-100"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Log out
+                  <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Log out</span>
                 </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Link
-                  to="/login"
-                  className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
-                >
-                  Log in
-                </Link>
-                <Link
-                  to="/signup"
-                  className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
-                >
-                  Sign up
-                </Link>
               </div>
             )}
           </div>
