@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import analytics, dns, health, settings as settings_router
+from app.routers import analytics, auth, dns, health, settings as settings_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -27,6 +27,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(auth.router)
 app.include_router(dns.router)
 app.include_router(analytics.router)
 app.include_router(settings_router.router)

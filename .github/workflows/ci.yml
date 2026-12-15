@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-ci:
+    name: Frontend CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run TypeScript type check
+        run: npx tsc -b --noEmit
+
+      - name: Run ESLint (if configured)
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.lint ? 0 : 1)"; then
+            npm run lint
+          else
+            echo "No lint script configured in frontend/package.json; skipping ESLint."
+          fi
+
+      - name: Run frontend production build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'http://localhost:8000' }}
+        run: npm run build
+
+      - name: Verify build output
+        run: test -f dist/index.html
+
+  backend-ci:
+    name: Backend CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Python bytecode compilation check
+        run: python -m compileall -q app tests
+
+      - name: Validate FastAPI application import
+        run: python -c "from app.main import app; assert len(app.routes) > 0; print(f'Loaded {len(app.routes)} FastAPI routes')"
+
+      - name: Run backend test suite
+        run: pytest -v
+
+  security-and-db-ci:
+    name: Security & Database Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure no .env files are committed
+        run: |
+          committed_envs=$(git ls-files '*.env' '*/.env' '.env.*' | grep -v '\.env\.example$' || true)
+          if [ -n "$committed_envs" ]; then
+            echo "ERROR: Committed .env files detected:"
+            echo "$committed_envs"
+            exit 1
+          fi
+          echo "OK: No .env files committed."
+
+      - name: Check for accidental committed secrets
+        run: |
+          if git grep -nE "(sb_secret_|service_role|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)" -- ':!.github/workflows/*' ':!README.md'; then
+            echo "ERROR: Potential secret or service-role key reference found in tracked files."
+            exit 1
+          fi
+          echo "OK: No hardcoded secret patterns detected."
+
+      - name: Validate SQL migration files
+        run: |
+          for file in database/schema.sql database/002_auth_users.sql; do
+            if [ ! -s "$file" ]; then
+              echo "ERROR: Missing or empty migration file: $file"
+              exit 1
+            fi
+            echo "Verified SQL migration: $file ($(wc -l < "$file") lines)"
+          done

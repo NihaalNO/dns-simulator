@@ -3,6 +3,8 @@ import type {
   AnalyticsOverview,
   AnalyticsQueryItem,
   AppSettings,
+  AuthResponse,
+  AuthUser,
   CacheCompareResponse,
   CacheEntry,
   CacheStats,
@@ -106,5 +108,28 @@ export const api = {
     request<AppSettings>("/api/settings", {
       method: "PUT",
       body: JSON.stringify(payload),
+    }),
+
+  signup: (fullName: string, email: string, password: string) =>
+    request<AuthResponse>("/api/auth/signup", {
+      method: "POST",
+      body: JSON.stringify({ full_name: fullName, email, password }),
+    }),
+
+  login: (email: string, password: string) =>
+    request<AuthResponse>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+
+  getMe: (token: string) =>
+    request<AuthUser>("/api/auth/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+
+  logout: (token: string) =>
+    request<{ message: string }>("/api/auth/logout", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
     }),
 };

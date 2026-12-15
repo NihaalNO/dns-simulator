@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import {
   Activity,
   AlertTriangle,
@@ -7,18 +7,23 @@ import {
   Database,
   FileSearch,
   GitBranch,
+  Home,
   LayoutDashboard,
+  LogOut,
   Menu,
   Search,
   Settings,
+  User as UserIcon,
   X,
 } from "lucide-react";
 import { DomainFlowLogo } from "./Logo";
 import { api } from "../lib/api";
+import { useAuth } from "../context/AuthContext";
 import type { HealthResponse } from "../types/dns";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/", label: "Home", icon: Home, end: true },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/lookup", label: "DNS Lookup", icon: Search },
   { to: "/visualizer", label: "Resolution Visualizer", icon: GitBranch },
   { to: "/cache", label: "Cache Simulator", icon: Database },
@@ -29,6 +34,7 @@ const NAV_ITEMS = [
 ];
 
 export const Layout: React.FC = () => {
+  const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
@@ -161,11 +167,44 @@ export const Layout: React.FC = () => {
               Understand the Internet, One DNS Query at a Time.
             </p>
           </div>
-          {health && !health.database_connected && (
-            <span className="hidden sm:inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-              Local Demo Mode (In-Memory Persistence)
-            </span>
-          )}
+          <div className="flex items-center gap-2.5">
+            {health && !health.database_connected && (
+              <span className="hidden md:inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                Local Demo Mode (In-Memory)
+              </span>
+            )}
+            {user ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+                  <UserIcon className="h-3.5 w-3.5 text-blue-600" />
+                  {user.full_name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => logout()}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                >
+                  Sign up
+                </Link>
+              </div>
+            )}
+          </div>
         </header>
 
         <main className="flex-1 px-4 py-6 lg:px-8 max-w-7xl w-full mx-auto">

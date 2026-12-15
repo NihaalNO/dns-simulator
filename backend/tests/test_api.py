@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services.auth_service import auth_service
 from app.services.cache_service import cache_service
 from app.services.storage_service import storage_service
 
@@ -19,6 +20,7 @@ def clean_state():
     cache_service.reset_stats()
     cache_service.configure(enabled=True, clear_ttl_override=True)
     storage_service.reset_memory()
+    auth_service.reset_memory()
     yield
 
 
@@ -218,3 +220,57 @@ def test_analytics_calculations_and_validation():
     # API validation: invalid record type should 422
     bad_req = client.get("/api/dns/lookup", params={"domain": "google.com", "type": "INVALID"})
     assert bad_req.status_code == 422
+
+
+def test_auth_signup_login_me_and_logout():
+    # Signup
+    s_res = client.post(
+        "/api/auth/signup",
+        json={
+            "full_name": "Ada Lovelace",
+            "email": "ada@example.com",
+            "password": "strongpassword123",
+        },
+    )
+    assert s_res.status_code == 201
+    s_body = s_res.json()
+    assert s_body["user"]["email"] == "ada@example.com"
+    assert s_body["user"]["full_name"] == "Ada Lovelace"
+    token = s_body["access_token"]
+
+    # Duplicate signup returns 409
+    dup_res = client.post(
+        "/api/auth/signup",
+        json={
+            "full_name": "Ada Lovelace",
+            "email": "ada@example.com",
+            "password": "strongpassword123",
+        },
+    )
+    assert dup_res.status_code == 409
+
+    # /me with valid token
+    me_res = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me_res.status_code == 200
+    assert me_res.json()["email"] == "ada@example.com"
+
+    # Login with wrong password returns 401
+    bad_login = client.post(
+        "/api/auth/login",
+        json={"email": "ada@example.com", "password": "wrongpassword"},
+    )
+    assert bad_login.status_code == 401
+
+    # Login with correct password returns 200
+    ok_login = client.post(
+        "/api/auth/login",
+        json={"email": "ada@example.com", "password": "strongpassword123"},
+    )
+    assert ok_login.status_code == 200
+    new_token = ok_login.json()["access_token"]
+
+    # Logout invalidates token
+    out_res = client.post("/api/auth/logout", headers={"Authorization": f"Bearer {new_token}"})
+    assert out_res.status_code == 200
+    me_after = client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_token}"})
+    assert me_after.status_code == 401

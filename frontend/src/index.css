@@ -1,8 +1,21 @@
+/* Hallmark · shape: Narrative Workflow · draw: 2dce93 · genre: modern-minimal · theme: Wayfind (deal 3/3, seed domainflow-interactive-dns-resolution-9e5c·7446b622·2026-12-15·r0) · redesign: full
+ * hero: Banner · nav: floating pill · footer: colophon block · imagery: the product · signature: live DNS departure board in the hero · wayfind: platform
+ * axes: light/mono/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P1 H1 E1 S1 R1 V1 · weakest: V, replaced soft SaaS gradients with square 2px ink borders and cobalt live plates */
+/* Hallmark · waive 64 · Chivo Mono is Wayfind's committed signage face across body and labels */
+@import url("./tokens.css");
+@import url("./base.css");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     background-color: #f8fafc;
@@ -10,6 +23,122 @@
   }
 }
 
+/* Wayfind Home Surface */
+.wf-page {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  min-height: 100vh;
+}
+
+.wf-page h1,
+.wf-page h2,
+.wf-page h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.wf-page h1 {
+  font-size: clamp(2.15rem, 4.4vw, 3.85rem);
+}
+
+.wf-container {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.wf-border {
+  border: var(--rule-bar) solid var(--color-ink);
+}
+
+.wf-hair {
+  border-color: var(--color-rule);
+}
+
+.wf-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.35rem;
+  background-color: var(--color-accent);
+  border: var(--rule-bar) solid var(--color-accent);
+  color: var(--color-accent-ink);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: background-color 120ms steps(1), border-color 120ms steps(1);
+}
+
+.wf-btn-primary:hover {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.wf-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.35rem;
+  background-color: var(--color-paper-3);
+  border: var(--rule-bar) solid var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: background-color 120ms steps(1), color 120ms steps(1);
+}
+
+.wf-btn-secondary:hover {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.wf-btn-primary:focus-visible,
+.wf-btn-secondary:focus-visible,
+.wf-page a:focus-visible,
+.wf-page button:focus-visible,
+.wf-page input:focus-visible,
+.wf-page select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wf-plate {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  border: var(--rule-bar) solid var(--color-ink);
+}
+
+.wf-figure-amber {
+  font-weight: 800;
+  color: var(--color-accent-2);
+}
+
+.wf-band-ink {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.wf-band-paper-2 {
+  background-color: var(--color-paper-2);
+}
+
 .react-flow__node {
   font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.wf-page .react-flow__node {
+  font-family: var(--font-body);
 }

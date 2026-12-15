@@ -224,3 +224,94 @@ Once both servers are running (`http://localhost:5173`), explore:
 - **Private Network Protection**: By design, private/loopback/link-local IP addresses (e.g., `127.0.0.1`, `10.0.0.0/8`) and `.local`/`.internal` domains are rejected to prevent SSRF or internal network probing.
 - **Educational Simulation**: The Resolution Visualizer and Failure Simulator model standard DNS protocol hops educationally and are explicitly tagged as `simulated`, separate from live `dnspython` packet exchanges.
 - **In-Memory Fallback**: When `DATABASE_URL` is not configured, query history and cache entries reset when the backend process restarts.
+
+---
+
+## CI/CD PIPELINE AND DEPLOYMENT
+
+DomainFlow uses **GitHub Actions** for Continuous Integration (CI) and **Vercel CLI** (gated on CI completion) for Continuous Deployment (CD) of the React/Vite frontend.
+
+### Pipeline Architecture
+
+```
+Developer pushes code / opens PR
+        │
+        ▼
+GitHub Actions: CI (.github/workflows/ci.yml)
+  ├── Frontend CI (npm ci, tsc -b --noEmit, ESLint if present, vite build)
+  ├── Backend CI (Python 3.13, pip install, compileall, FastAPI import, pytest -v)
+  └── Security & Database Validation (no .env, secret scan, SQL migration check)
+        │
+        ▼
+All CI Checks Passed?
+   ├── NO  ──► Workflow fails; deployment is blocked
+   └── YES ──► workflow_run triggers deployment
+                  ├── PR to main ──► Preview Deployment (.github/workflows/preview-deploy.yml)
+                  └── Push to main ─► Production Deployment (.github/workflows/production-deploy.yml)
+```
+
+### GitHub Actions Workflows
+
+1. **[.github/workflows/ci.yml](.github/workflows/ci.yml)** (`name: CI`)
+   - Triggers on `pull_request` and `push` to `main`.
+   - Runs three parallel jobs: `Frontend CI`, `Backend CI`, and `Security & Database Validation`.
+   - Uses `contents: read` least-privilege permissions and cancels superseded runs on the same ref.
+2. **[.github/workflows/preview-deploy.yml](.github/workflows/preview-deploy.yml)** (`name: Preview Deployment (Vercel)`)
+   - Triggers via `workflow_run` only when `CI` completes with `conclusion == 'success'` on a `pull_request`.
+   - Builds and deploys a Vercel Preview URL for the PR commit and records the URL in the GitHub Actions job summary.
+3. **[.github/workflows/production-deploy.yml](.github/workflows/production-deploy.yml)** (`name: Production Deployment (Vercel)`)
+   - Triggers via `workflow_run` only when `CI` completes with `conclusion == 'success'` on a `push` to `main`.
+   - Uses `concurrency: production-deploy` (`cancel-in-progress: false`) and the GitHub `production` environment.
+   - Verifies `VITE_API_BASE_URL` is set so production builds never point to `localhost`.
+
+### Required GitHub Secrets & Variables
+
+Configure these in **GitHub Repository → Settings → Secrets and variables → Actions**:
+
+**Secrets** (encrypted):
+- `VERCEL_TOKEN` — Vercel personal/team access token
+- `VERCEL_ORG_ID` — Vercel Team/Org ID (e.g. `team_...`)
+- `VERCEL_PROJECT_ID` — Vercel Project ID for DomainFlow frontend (`prj_...`)
+
+**Variables** (non-secret build configuration):
+- `VITE_API_BASE_URL` — Public HTTPS URL of the deployed FastAPI backend (required for production builds)
+- `VITE_SUPABASE_URL` — Supabase project URL (optional, public)
+- `VITE_SUPABASE_ANON_KEY` — Supabase public `anon` key only (optional; **never** use `service_role`)
+
+### Vercel Project Connection
+
+- **Current Status**: No Vercel project is linked to `NihaalNO/dns-simulator` yet, so CI/CD uses **GitHub Actions + Vercel CLI** (`frontend/vercel.json` handles Vite build settings and React Router SPA rewrites).
+- **Avoiding Duplicate Deployments**: If you create the Vercel project via CLI (`cd frontend && npx vercel link`) or dashboard, **disable Vercel's automatic Git push builds** (or leave Git integration disconnected) so deployments are triggered exclusively by GitHub Actions after CI passes.
+
+### Branch Protection Setup
+
+In **GitHub Repository → Settings → Branches → Add branch protection rule** (or Rulesets) for `main`:
+1. Enable **Require a pull request before merging**.
+2. Enable **Require status checks to pass before merging**.
+3. Require these exact status checks:
+   - `Frontend CI`
+   - `Backend CI`
+   - `Security & Database Validation`
+
+### Backend Deployment Requirements
+
+Deploying `frontend/` to Vercel **does not** deploy the Python FastAPI backend (`backend/`). Host `backend/` on a Python-capable platform (e.g., Railway, Render, Fly.io, or Cloud Run) with:
+- **Start command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Required environment variables**:
+  - `CORS_ORIGINS` — Include your Vercel production URL (e.g., `https://domainflow.vercel.app`)
+  - `DATABASE_URL` — Supabase PostgreSQL connection string (`postgresql+psycopg://...`)
+  - `DEFAULT_DNS_RESOLVER` — `8.8.8.8` (or `1.1.1.1`)
+- Set `VITE_API_BASE_URL` in GitHub Actions Variables to the deployed backend's HTTPS URL.
+
+### Supabase Environment Configuration
+
+- SQL migrations live in [database/schema.sql](database/schema.sql) and [database/002_auth_users.sql](database/002_auth_users.sql).
+- **DNS-Simulator** (`dyszphfzlxnluhezolba`) currently has all 6 tables (`dns_queries`, `dns_cache`, `simulation_sessions`, `application_settings`, `users`, `user_sessions`) with RLS enabled.
+- CI validates migration files without connecting to or mutating production databases. Apply new migrations manually via the Supabase SQL Editor or `supabase db push` against staging first.
+
+### Troubleshooting Common Deployment Failures
+
+- **Missing `VERCEL_*` secrets**: Both `preview-deploy.yml` and `production-deploy.yml` fail fast with an explicit error listing missing secrets.
+- **`VITE_API_BASE_URL` missing in production**: `production-deploy.yml` blocks deployment if `VITE_API_BASE_URL` is unset so the live site never calls `http://localhost:8000`.
+- **404 on page refresh (e.g., `/visualizer`)**: Ensure `frontend/vercel.json` is present and Vercel's Root Directory is set to `frontend`.
+- **CORS errors in production**: Verify the backend `CORS_ORIGINS` environment variable includes the exact `https://` Vercel domain.

@@ -159,3 +159,18 @@ export interface HealthResponse {
   default_resolver: string;
   timestamp: string;
 }
+
+export interface AuthUser {
+  id: string;
+  full_name: string;
+  email: string;
+  role: string;
+  created_at: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  expires_at: string;
+  user: AuthUser;
+}
