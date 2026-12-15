@@ -120,7 +120,7 @@ jobs:
 
       - name: Validate SQL migration files
         run: |
-          for file in database/schema.sql database/002_auth_users.sql; do
+          for file in database/schema.sql database/002_auth_users.sql database/003_user_ownership.sql; do
             if [ ! -s "$file" ]; then
               echo "ERROR: Missing or empty migration file: $file"
               exit 1
