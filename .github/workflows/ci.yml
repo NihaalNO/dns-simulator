@@ -111,8 +111,9 @@ jobs:
 
       - name: Check for accidental committed secrets
         run: |
-          if git grep -nE "(sb_secret_|service_role|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)" -- ':!.github/workflows/*' ':!README.md'; then
-            echo "ERROR: Potential secret or service-role key reference found in tracked files."
+          SECRET_PATTERN='(sb_secret_[A-Za-z0-9_-]{12,}|(SUPABASE_)?SERVICE_ROLE(_KEY)?[[:space:]]*[:=][[:space:]]*["'\'']?[A-Za-z0-9._-]{16,}|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----|postgresql(\+[a-z]+)?://[^:<>\s]+:[^<>\s]+@)'
+          if git grep -nIE "$SECRET_PATTERN" -- ':!.github/workflows/*' ':!README.md'; then
+            echo "ERROR: Potential hardcoded secret, private key, or credential found in tracked files."
             exit 1
           fi
           echo "OK: No hardcoded secret patterns detected."
