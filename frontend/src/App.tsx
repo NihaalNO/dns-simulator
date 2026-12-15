@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
 import { Layout } from "./components/Layout";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
@@ -19,19 +20,29 @@ export const App: React.FC = () => {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* Public Landing Page */}
           <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
-          <Route element={<Layout />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/lookup" element={<LookupPage />} />
-            <Route path="/visualizer" element={<VisualizerPage />} />
-            <Route path="/cache" element={<CachePage />} />
-            <Route path="/records" element={<RecordExplorerPage />} />
-            <Route path="/failures" element={<FailureSimulatorPage />} />
-            <Route path="/analytics" element={<AnalyticsPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
+
+          {/* Public-Only Auth Routes (redirect authenticated users to dashboard) */}
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
           </Route>
+
+          {/* Protected Application Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/lookup" element={<LookupPage />} />
+              <Route path="/visualizer" element={<VisualizerPage />} />
+              <Route path="/cache" element={<CachePage />} />
+              <Route path="/records" element={<RecordExplorerPage />} />
+              <Route path="/failures" element={<FailureSimulatorPage />} />
+              <Route path="/analytics" element={<AnalyticsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+            </Route>
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

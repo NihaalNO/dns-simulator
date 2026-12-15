@@ -5,6 +5,7 @@ from threading import Lock
 from typing import Any, Dict, List, Optional
 import uuid
 
+from fastapi import HTTPException, status
 from sqlalchemy import desc
 
 from app.config import get_settings
@@ -33,8 +34,11 @@ class StorageService:
         self._lock = Lock()
         self._queries: List[Dict[str, Any]] = []
         self._simulations: List[Dict[str, Any]] = []
+        self._settings_by_user: Dict[str, SettingsPayload] = {}
+
+    def _default_settings(self) -> SettingsPayload:
         settings = get_settings()
-        self._settings = SettingsPayload(
+        return SettingsPayload(
             dns_resolver=settings.default_dns_resolver,
             default_record_type=RecordType.A,
             cache_enabled=True,
@@ -50,10 +54,12 @@ class StorageService:
         with self._lock:
             self._queries.clear()
             self._simulations.clear()
+            self._settings_by_user.clear()
 
     def record_query(
         self,
         *,
+        user_id: Optional[str] = None,
         domain: str,
         record_type: str,
         resolved_value: Optional[str],
@@ -62,15 +68,17 @@ class StorageService:
         cache_status: str,
         source_type: str,
         resolver_used: Optional[str],
-    ) -> None:
+    ) -> str:
         now = datetime.now(timezone.utc)
         entry_id = uuid.uuid4()
+        uid_uuid = uuid.UUID(user_id) if user_id else None
 
         session = db_manager.get_session()
         if session is not None:
             try:
                 row = DNSQueryModel(
                     id=entry_id,
+                    user_id=uid_uuid,
                     domain=domain,
                     record_type=record_type,
                     resolved_value=resolved_value,
@@ -83,7 +91,7 @@ class StorageService:
                 )
                 session.add(row)
                 session.commit()
-                return
+                return str(entry_id)
             except Exception as exc:
                 session.rollback()
                 logger.warning("Failed to persist query to DB (%s); storing in memory.", exc)
@@ -95,6 +103,7 @@ class StorageService:
                 0,
                 {
                     "id": str(entry_id),
+                    "user_id": user_id,
                     "domain": domain,
                     "record_type": record_type,
                     "resolved_value": resolved_value,
@@ -108,21 +117,25 @@ class StorageService:
             )
             if len(self._queries) > 2000:
                 self._queries = self._queries[:2000]
+        return str(entry_id)
 
     def record_simulation(
         self,
         *,
+        user_id: Optional[str] = None,
         session_id: str,
         domain: str,
         resolution_mode: str,
         simulation_data: Dict[str, Any],
     ) -> None:
         now = datetime.now(timezone.utc)
+        uid_uuid = uuid.UUID(user_id) if user_id else None
         session = db_manager.get_session()
         if session is not None:
             try:
                 row = SimulationSessionModel(
                     id=uuid.UUID(session_id),
+                    user_id=uid_uuid,
                     domain=domain,
                     resolution_mode=resolution_mode,
                     simulation_status="completed",
@@ -143,6 +156,7 @@ class StorageService:
                 0,
                 {
                     "id": session_id,
+                    "user_id": user_id,
                     "domain": domain,
                     "resolution_mode": resolution_mode,
                     "simulation_status": "completed",
@@ -153,11 +167,19 @@ class StorageService:
             if len(self._simulations) > 500:
                 self._simulations = self._simulations[:500]
 
-    def get_queries(self, limit: int = 50, source_type: Optional[str] = None) -> List[AnalyticsQueryItem]:
+    def get_queries(
+        self,
+        *,
+        user_id: str,
+        limit: int = 50,
+        source_type: Optional[str] = None,
+    ) -> List[AnalyticsQueryItem]:
         session = db_manager.get_session()
         if session is not None:
             try:
-                query = session.query(DNSQueryModel)
+                query = session.query(DNSQueryModel).filter(
+                    DNSQueryModel.user_id == uuid.UUID(user_id)
+                )
                 if source_type:
                     query = query.filter(DNSQueryModel.source_type == source_type)
                 rows = query.order_by(desc(DNSQueryModel.created_at)).limit(limit).all()
@@ -182,13 +204,73 @@ class StorageService:
                 session.close()
 
         with self._lock:
-            items = self._queries
+            items = [q for q in self._queries if q.get("user_id") == user_id]
             if source_type:
                 items = [q for q in items if q["source_type"] == source_type]
-            return [AnalyticsQueryItem(**q) for q in items[:limit]]
+            return [
+                AnalyticsQueryItem(**{k: v for k, v in q.items() if k != "user_id"})
+                for q in items[:limit]
+            ]
 
-    def get_analytics_overview(self, cache_hits: int, cache_misses: int) -> AnalyticsOverviewResponse:
-        queries = self.get_queries(limit=2000)
+    def get_query_by_id(self, *, query_id: str, user_id: str) -> AnalyticsQueryItem:
+        session = db_manager.get_session()
+        if session is not None:
+            try:
+                try:
+                    qid_uuid = uuid.UUID(query_id)
+                except ValueError as exc:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail="Query record not found.",
+                    ) from exc
+                row = session.query(DNSQueryModel).filter(DNSQueryModel.id == qid_uuid).first()
+                if not row:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail="Query record not found.",
+                    )
+                if str(row.user_id) != user_id:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="You do not have permission to access another user's query history.",
+                    )
+                return AnalyticsQueryItem(
+                    id=str(row.id),
+                    domain=row.domain,
+                    record_type=row.record_type,
+                    resolved_value=row.resolved_value,
+                    response_status=row.response_status,
+                    latency_ms=round(row.latency_ms, 2),
+                    cache_status=row.cache_status,
+                    source_type=row.source_type,
+                    resolver_used=row.resolver_used,
+                    created_at=row.created_at,
+                )
+            except HTTPException:
+                raise
+            except Exception as exc:
+                logger.warning("Failed to fetch query by ID from DB (%s); checking memory.", exc)
+            finally:
+                session.close()
+
+        with self._lock:
+            found = next((q for q in self._queries if q["id"] == query_id), None)
+            if not found:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Query record not found.",
+                )
+            if found.get("user_id") != user_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You do not have permission to access another user's query history.",
+                )
+            return AnalyticsQueryItem(**{k: v for k, v in found.items() if k != "user_id"})
+
+    def get_analytics_overview(
+        self, *, user_id: str, cache_hits: int, cache_misses: int
+    ) -> AnalyticsOverviewResponse:
+        queries = self.get_queries(user_id=user_id, limit=2000)
         total = len(queries)
         real_q = sum(1 for q in queries if q.source_type == "real")
         sim_q = sum(1 for q in queries if q.source_type == "simulated")
@@ -214,8 +296,8 @@ class StorageService:
             persistence_mode=self.persistence_mode,
         )
 
-    def get_analytics_distribution(self) -> AnalyticsDistributionResponse:
-        queries = self.get_queries(limit=2000)
+    def get_analytics_distribution(self, *, user_id: str) -> AnalyticsDistributionResponse:
+        queries = self.get_queries(user_id=user_id, limit=2000)
         if not queries:
             return AnalyticsDistributionResponse(
                 top_domains=[],
@@ -273,22 +355,30 @@ class StorageService:
             activity_over_time=activity,
         )
 
-    def get_settings(self) -> SettingsPayload:
+    def get_settings(self, user_id: Optional[str] = None) -> SettingsPayload:
+        default = self._default_settings()
+        if not user_id:
+            return default
+
         session = db_manager.get_session()
         if session is not None:
             try:
-                rows = session.query(ApplicationSettingModel).all()
+                rows = (
+                    session.query(ApplicationSettingModel)
+                    .filter(ApplicationSettingModel.user_id == uuid.UUID(user_id))
+                    .all()
+                )
                 if rows:
                     mapping = {r.setting_key: r.setting_value for r in rows}
                     return SettingsPayload(
-                        dns_resolver=str(mapping.get("dns_resolver", self._settings.dns_resolver)),
+                        dns_resolver=str(mapping.get("dns_resolver", default.dns_resolver)),
                         default_record_type=RecordType(
-                            str(mapping.get("default_record_type", self._settings.default_record_type.value))
+                            str(mapping.get("default_record_type", default.default_record_type.value))
                         ),
-                        cache_enabled=bool(mapping.get("cache_enabled", self._settings.cache_enabled)),
-                        cache_ttl_override=mapping.get("cache_ttl_override", self._settings.cache_ttl_override),
+                        cache_enabled=bool(mapping.get("cache_enabled", default.cache_enabled)),
+                        cache_ttl_override=mapping.get("cache_ttl_override", default.cache_ttl_override),
                         simulation_speed_ms=int(
-                            mapping.get("simulation_speed_ms", self._settings.simulation_speed_ms)
+                            mapping.get("simulation_speed_ms", default.simulation_speed_ms)
                         ),
                     )
             except Exception as exc:
@@ -297,16 +387,17 @@ class StorageService:
                 session.close()
 
         with self._lock:
-            return self._settings.model_copy()
+            return self._settings_by_user.get(user_id, default).model_copy()
 
-    def update_settings(self, payload: SettingsPayload) -> SettingsPayload:
+    def update_settings(self, payload: SettingsPayload, user_id: str) -> SettingsPayload:
         with self._lock:
-            self._settings = payload.model_copy()
+            self._settings_by_user[user_id] = payload.model_copy()
 
         session = db_manager.get_session()
         if session is not None:
             try:
                 now = datetime.now(timezone.utc)
+                uid_uuid = uuid.UUID(user_id)
                 updates = {
                     "dns_resolver": payload.dns_resolver,
                     "default_record_type": payload.default_record_type.value,
@@ -317,7 +408,10 @@ class StorageService:
                 for key, val in updates.items():
                     existing = (
                         session.query(ApplicationSettingModel)
-                        .filter(ApplicationSettingModel.setting_key == key)
+                        .filter(
+                            ApplicationSettingModel.user_id == uid_uuid,
+                            ApplicationSettingModel.setting_key == key,
+                        )
                         .first()
                     )
                     if existing:
@@ -326,6 +420,7 @@ class StorageService:
                     else:
                         session.add(
                             ApplicationSettingModel(
+                                user_id=uid_uuid,
                                 setting_key=key,
                                 setting_value=val,
                                 updated_at=now,
@@ -338,7 +433,7 @@ class StorageService:
             finally:
                 session.close()
 
-        return self.get_settings()
+        return self.get_settings(user_id)
 
 
 storage_service = StorageService()

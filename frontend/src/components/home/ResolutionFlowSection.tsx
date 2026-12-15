@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { ProtectedLink } from "../RouteGuards";
 import {
   Background,
   Edge,
@@ -236,10 +236,10 @@ export const ResolutionFlowSection: React.FC = () => {
               )}
               <span>{playing ? "Pause packet" : "Play packet"}</span>
             </button>
-            <Link to="/visualizer" className="wf-btn-primary">
+            <ProtectedLink to="/visualizer" className="wf-btn-primary">
               <span>Full visualizer</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            </ProtectedLink>
           </div>
         </div>
 

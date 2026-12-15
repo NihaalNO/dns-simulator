@@ -77,9 +77,10 @@ class DNSService:
         resolver_ip: Optional[str] = None,
         bypass_cache: bool = False,
         record_history: bool = True,
+        user_id: Optional[str] = None,
     ) -> LookupResponse:
         now = datetime.now(timezone.utc)
-        app_settings = storage_service.get_settings()
+        app_settings = storage_service.get_settings(user_id=user_id)
         target_resolver = validate_resolver_ip(resolver_ip or app_settings.dns_resolver)
 
         try:
@@ -100,6 +101,7 @@ class DNSService:
             )
             if record_history:
                 storage_service.record_query(
+                    user_id=user_id,
                     domain=resp.domain or "(empty)",
                     record_type=record_type.value,
                     resolved_value=None,
@@ -131,6 +133,7 @@ class DNSService:
                 )
                 if record_history:
                     storage_service.record_query(
+                        user_id=user_id,
                         domain=normalized_domain,
                         record_type=record_type.value,
                         resolved_value=cached_records[0].value if cached_records else None,
@@ -198,6 +201,7 @@ class DNSService:
 
         if record_history:
             storage_service.record_query(
+                user_id=user_id,
                 domain=normalized_domain,
                 record_type=record_type.value,
                 resolved_value=records[0].value if records else None,
@@ -211,7 +215,7 @@ class DNSService:
         return resp
 
     def compare_cached_vs_uncached(
-        self, domain: str, record_type: RecordType = RecordType.A
+        self, domain: str, record_type: RecordType = RecordType.A, user_id: Optional[str] = None
     ) -> CacheCompareResponse:
         # 1. Uncached real lookup (populates cache if successful)
         uncached = self.lookup(
@@ -219,6 +223,7 @@ class DNSService:
             record_type=record_type,
             bypass_cache=True,
             record_history=True,
+            user_id=user_id,
         )
         # Ensure it's cached for the second step if lookup succeeded
         if uncached.records and cache_service.enabled:
@@ -230,6 +235,7 @@ class DNSService:
             record_type=record_type,
             bypass_cache=False,
             record_history=True,
+            user_id=user_id,
         )
 
         saved = round(max(0.0, uncached.latency_ms - cached.latency_ms), 2)

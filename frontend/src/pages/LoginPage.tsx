@@ -1,12 +1,20 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { DomainFlowLogo } from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
+  const state = location.state as { from?: { pathname?: string; search?: string } } | null;
+  const rawPath = state?.from?.pathname;
+  const redirectTarget =
+    rawPath && rawPath !== "/login" && rawPath !== "/signup"
+      ? `${rawPath}${state?.from?.search || ""}`
+      : "/dashboard";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -30,7 +38,7 @@ export const LoginPage: React.FC = () => {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      navigate("/dashboard");
+      navigate(redirectTarget, { replace: true });
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Invalid email or password.");
     } finally {
@@ -39,56 +47,53 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6">
+    <div className="wf-page flex flex-col justify-center px-4 py-12 sm:px-6">
       <div className="mx-auto w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center">
+        <div className="space-y-3">
           <Link to="/" className="inline-flex items-center gap-2.5">
-            <DomainFlowLogo size={36} />
-            <span className="text-lg font-semibold tracking-tight text-slate-900">DomainFlow</span>
+            <DomainFlowLogo size={34} />
+            <span className="text-lg font-extrabold tracking-tight text-[var(--color-ink)]">
+              DomainFlow
+            </span>
           </Link>
-          <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-950">
-            Log in to your workspace
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Access live DNS lookups, protocol simulations, and analytics.
+          <h1 className="text-3xl text-[var(--color-ink)]">Log in to your workspace.</h1>
+          <p className="text-sm text-[var(--color-ink-2)]">
+            {rawPath && rawPath !== "/login" && rawPath !== "/signup"
+              ? `Sign in to continue to ${rawPath}.`
+              : "Access live DNS lookups, protocol simulations, and analytics."}
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4"
-        >
+        <form onSubmit={handleSubmit} noValidate className="wf-card p-6 space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-xs font-medium text-slate-700 mb-1.5">
-              Email Address
+            <label
+              htmlFor="login-email"
+              className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5"
+            >
+              Email address
             </label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-              <input
-                id="login-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-              />
-            </div>
+            <input
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="wf-input"
+            />
             {fieldErrors.email && (
-              <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p>
+              <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.email}</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="login-password"
-              className="block text-xs font-medium text-slate-700 mb-1.5"
+              className="block text-xs font-extrabold text-[var(--color-ink)] mb-1.5"
             >
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
                 id="login-password"
                 type={showPassword ? "text" : "password"}
@@ -96,50 +101,55 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full rounded-lg border border-slate-300 pl-9 pr-10 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="wf-input pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-2 rounded p-0.5 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-2 p-1 text-[var(--color-muted)] hover:text-[var(--color-ink)]"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
               </button>
             </div>
             {fieldErrors.password && (
-              <p className="mt-1 text-xs text-rose-600">{fieldErrors.password}</p>
+              <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.password}</p>
             )}
           </div>
 
           {formError && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="border-2 border-[var(--color-ink)] bg-rose-100 px-3 py-2 text-xs font-extrabold text-[var(--color-ink)]">
               {formError}
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition-colors"
-          >
-            {submitting ? "Logging in..." : "Log in"}
-            <ArrowRight className="h-4 w-4" />
+          <button type="submit" disabled={submitting} className="wf-btn-primary w-full">
+            <span>{submitting ? "Logging in..." : "Log in"}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </form>
 
-        <div className="text-center text-xs text-slate-600 space-y-2">
-          <p>
-            Don&apos;t have an account?{" "}
-            <Link to="/signup" className="font-semibold text-blue-600 hover:underline">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-ink-2)]">
+          <span>
+            No account yet?{" "}
+            <Link
+              to="/signup"
+              state={location.state}
+              className="font-extrabold text-[var(--color-ink)] underline underline-offset-4 hover:text-[var(--color-accent)]"
+            >
               Create an account
             </Link>
-          </p>
-          <p>
-            <Link to="/" className="text-slate-500 hover:text-slate-800">
-              ← Back to Home
-            </Link>
-          </p>
+          </span>
+          <Link
+            to="/"
+            className="text-[var(--color-muted)] underline underline-offset-4 hover:text-[var(--color-ink)]"
+          >
+            Back to home
+          </Link>
         </div>
       </div>
     </div>

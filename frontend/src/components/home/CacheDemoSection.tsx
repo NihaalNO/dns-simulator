@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowRight, Trash2, Zap } from "lucide-react";
 import { api } from "../../lib/api";
+import { ProtectedLink } from "../RouteGuards";
+import { useAuth } from "../../context/AuthContext";
 import type { CacheCompareResponse, CacheEntry } from "../../types/dns";
 
 export const CacheDemoSection: React.FC = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [domain, setDomain] = useState("github.com");
   const [comparison, setComparison] = useState<CacheCompareResponse | null>(null);
   const [cacheEntries, setCacheEntries] = useState<CacheEntry[]>([]);
@@ -13,6 +17,7 @@ export const CacheDemoSection: React.FC = () => {
   const [offlineError, setOfflineError] = useState<string | null>(null);
 
   const refreshEntries = async () => {
+    if (!user) return;
     try {
       const list = await api.getCacheEntries();
       setCacheEntries(list);
@@ -23,12 +28,18 @@ export const CacheDemoSection: React.FC = () => {
   };
 
   useEffect(() => {
+    if (!user) return;
     refreshEntries();
     const timer = setInterval(refreshEntries, 2000);
     return () => clearInterval(timer);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const runComparison = async () => {
+    if (!user) {
+      navigate("/login", { state: { from: { pathname: "/cache" } } });
+      return;
+    }
     setLoading(true);
     setOfflineError(null);
     try {
@@ -45,6 +56,10 @@ export const CacheDemoSection: React.FC = () => {
   };
 
   const handleClear = async () => {
+    if (!user) {
+      navigate("/login", { state: { from: { pathname: "/cache" } } });
+      return;
+    }
     setClearing(true);
     try {
       await api.clearCache();
@@ -104,13 +119,13 @@ export const CacheDemoSection: React.FC = () => {
             </div>
 
             <div>
-              <Link
+              <ProtectedLink
                 to="/cache"
                 className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--color-ink)] underline underline-offset-4 hover:text-[var(--color-accent)]"
               >
                 <span>Open full cache laboratory</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              </ProtectedLink>
             </div>
           </div>
 

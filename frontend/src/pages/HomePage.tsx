@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, LogOut, Menu, User as UserIcon, X } from "lucide-react";
 import { DomainFlowLogo } from "../components/Logo";
+import { ProtectedLink } from "../components/RouteGuards";
 import { useAuth } from "../context/AuthContext";
 import { HeroSection } from "../components/home/HeroSection";
 import { ResolutionFlowSection } from "../components/home/ResolutionFlowSection";
@@ -44,13 +45,13 @@ export const HomePage: React.FC = () => {
             className="hidden md:flex items-center gap-1 rounded-full border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-2 py-1"
           >
             {NAV_LINKS.map((item) => (
-              <Link
+              <ProtectedLink
                 key={item.to}
                 to={item.to}
                 className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[var(--color-ink)] transition-colors duration-100 hover:bg-[var(--color-ink)] hover:text-[var(--color-paper)]"
               >
                 {item.label}
-              </Link>
+              </ProtectedLink>
             ))}
           </nav>
 
@@ -107,14 +108,14 @@ export const HomePage: React.FC = () => {
           <div className="border-t-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-6 py-4 space-y-3 md:hidden">
             <nav className="flex flex-col space-y-1">
               {NAV_LINKS.map((item) => (
-                <Link
+                <ProtectedLink
                   key={item.to}
                   to={item.to}
                   onClick={() => setMobileMenuOpen(false)}
                   className="border-b border-[var(--color-rule)] py-2.5 text-sm font-medium text-[var(--color-ink)]"
                 >
                   {item.label}
-                </Link>
+                </ProtectedLink>
               ))}
             </nav>
             <div className="pt-2 flex flex-col gap-2">
@@ -170,13 +171,13 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link
+              <ProtectedLink
                 to="/dashboard"
                 className="inline-flex items-center gap-2 bg-[var(--color-accent)] border-2 border-[var(--color-accent)] px-6 py-3.5 text-sm font-extrabold text-[var(--color-accent-ink)] hover:bg-[var(--color-paper)] hover:text-[var(--color-ink)] hover:border-[var(--color-paper)] transition-colors duration-100"
               >
                 <span>Launch DomainFlow</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              </ProtectedLink>
               {!user && (
                 <Link
                   to="/signup"
@@ -209,24 +210,24 @@ export const HomePage: React.FC = () => {
               <div className="font-extrabold text-[var(--color-ink)]">Product</div>
               <ul className="space-y-2 text-[var(--color-ink-2)]">
                 <li>
-                  <Link to="/visualizer" className="hover:text-[var(--color-accent)] underline underline-offset-4">
+                  <ProtectedLink to="/visualizer" className="hover:text-[var(--color-accent)] underline underline-offset-4">
                     Resolution visualizer
-                  </Link>
+                  </ProtectedLink>
                 </li>
                 <li>
-                  <Link to="/lookup" className="hover:text-[var(--color-accent)] underline underline-offset-4">
+                  <ProtectedLink to="/lookup" className="hover:text-[var(--color-accent)] underline underline-offset-4">
                     Live DNS lookup
-                  </Link>
+                  </ProtectedLink>
                 </li>
                 <li>
-                  <Link to="/cache" className="hover:text-[var(--color-accent)] underline underline-offset-4">
+                  <ProtectedLink to="/cache" className="hover:text-[var(--color-accent)] underline underline-offset-4">
                     Cache laboratory
-                  </Link>
+                  </ProtectedLink>
                 </li>
                 <li>
-                  <Link to="/analytics" className="hover:text-[var(--color-accent)] underline underline-offset-4">
+                  <ProtectedLink to="/analytics" className="hover:text-[var(--color-accent)] underline underline-offset-4">
                     Network analytics
-                  </Link>
+                  </ProtectedLink>
                 </li>
               </ul>
             </div>
@@ -235,14 +236,14 @@ export const HomePage: React.FC = () => {
               <div className="font-extrabold text-[var(--color-ink)]">Resources</div>
               <ul className="space-y-2 text-[var(--color-ink-2)]">
                 <li>
-                  <Link to="/records" className="hover:text-[var(--color-accent)] underline underline-offset-4">
+                  <ProtectedLink to="/records" className="hover:text-[var(--color-accent)] underline underline-offset-4">
                     DNS record explorer
-                  </Link>
+                  </ProtectedLink>
                 </li>
                 <li>
-                  <Link to="/failures" className="hover:text-[var(--color-accent)] underline underline-offset-4">
+                  <ProtectedLink to="/failures" className="hover:text-[var(--color-accent)] underline underline-offset-4">
                     Failure simulator
-                  </Link>
+                  </ProtectedLink>
                 </li>
                 <li>
                   <a

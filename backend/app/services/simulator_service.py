@@ -32,6 +32,7 @@ class SimulatorService:
         domain: str,
         record_type: RecordType = RecordType.A,
         mode: ResolutionMode = ResolutionMode.RECURSIVE,
+        user_id: str | None = None,
     ) -> SimulateResponse:
         try:
             clean_domain = validate_domain(domain, record_type.value)
@@ -326,12 +327,14 @@ class SimulatorService:
         )
 
         storage_service.record_simulation(
+            user_id=user_id,
             session_id=session_id,
             domain=clean_domain,
             resolution_mode=mode.value,
             simulation_data=response.model_dump(mode="json"),
         )
         storage_service.record_query(
+            user_id=user_id,
             domain=clean_domain,
             record_type=record_type.value,
             resolved_value=sample_answer,
@@ -349,6 +352,7 @@ class SimulatorService:
         domain: str,
         scenario: FailureScenario,
         record_type: RecordType = RecordType.A,
+        user_id: str | None = None,
     ) -> FailureSimulationResponse:
         clean_domain = (domain or "example.com").strip().lower() or "example.com"
         now = datetime.now(timezone.utc)
@@ -588,6 +592,7 @@ class SimulatorService:
 
         data = scenarios[scenario]
         storage_service.record_query(
+            user_id=user_id,
             domain=clean_domain,
             record_type=record_type.value,
             resolved_value=None,

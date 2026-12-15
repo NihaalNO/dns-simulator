@@ -21,14 +21,32 @@ export const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ||
   "http://localhost:8000";
 
+export const AUTH_TOKEN_KEY = "domainflow_token";
+export const UNAUTHORIZED_EVENT = "domainflow:unauthorized";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  const authHeader: Record<string, string> = token
+    ? { Authorization: `Bearer ${token}` }
+    : {};
+
   const res = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
     headers: {
       "Content-Type": "application/json",
+      ...authHeader,
       ...(init?.headers || {}),
     },
-    ...init,
   });
+
+  if (
+    res.status === 401 &&
+    !path.startsWith("/api/auth/login") &&
+    !path.startsWith("/api/auth/signup")
+  ) {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
+  }
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;

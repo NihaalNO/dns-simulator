@@ -1,6 +1,6 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { ProtectedLink } from "../RouteGuards";
 
 const MODULES = [
   {
@@ -77,7 +77,7 @@ export const FeatureShowcaseSection: React.FC = () => {
 
           <div className="divide-y divide-[var(--color-rule)]">
             {MODULES.map((mod) => (
-              <Link
+              <ProtectedLink
                 key={mod.code}
                 to={mod.to}
                 className="group grid grid-cols-1 gap-3 px-5 py-5 md:grid-cols-12 md:items-center transition-colors duration-100 hover:bg-[var(--color-paper)]"
@@ -105,7 +105,7 @@ export const FeatureShowcaseSection: React.FC = () => {
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </div>
-              </Link>
+              </ProtectedLink>
             ))}
           </div>
         </div>

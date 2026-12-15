@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.schemas import AuthResponse, LoginRequest, SignupRequest, UserResponse
 from app.services.auth_service import auth_service
@@ -12,8 +12,21 @@ def _extract_bearer_token(authorization: Optional[str]) -> str:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing or invalid Authorization header.",
+            headers={"WWW-Authenticate": "Bearer"},
         )
-    return authorization.split(" ", 1)[1].strip()
+    token = authorization.split(" ", 1)[1].strip()
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing bearer token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return token
+
+
+def get_current_user(authorization: Optional[str] = Header(default=None)) -> UserResponse:
+    token = _extract_bearer_token(authorization)
+    return auth_service.get_current_user(token)
 
 
 @router.post("/signup", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
@@ -27,13 +40,15 @@ def login(payload: LoginRequest) -> AuthResponse:
 
 
 @router.get("/me", response_model=UserResponse)
-def get_me(authorization: Optional[str] = Header(default=None)) -> UserResponse:
-    token = _extract_bearer_token(authorization)
-    return auth_service.get_current_user(token)
+def get_me(current_user: UserResponse = Depends(get_current_user)) -> UserResponse:
+    return current_user
 
 
 @router.post("/logout")
-def logout(authorization: Optional[str] = Header(default=None)) -> dict:
+def logout(
+    authorization: Optional[str] = Header(default=None),
+    _: UserResponse = Depends(get_current_user),
+) -> dict:
     token = _extract_bearer_token(authorization)
     auth_service.logout(token)
     return {"message": "Logged out successfully."}

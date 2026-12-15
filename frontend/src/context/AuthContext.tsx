@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { api } from "../lib/api";
+import { api, AUTH_TOKEN_KEY, UNAUTHORIZED_EVENT } from "../lib/api";
 import type { AuthUser } from "../types/dns";
 
 interface AuthContextValue {
@@ -12,43 +12,60 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-const TOKEN_KEY = "domainflow_token";
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
-  const [loading, setLoading] = useState<boolean>(Boolean(localStorage.getItem(TOKEN_KEY)));
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(AUTH_TOKEN_KEY));
+  const [loading, setLoading] = useState<boolean>(Boolean(localStorage.getItem(AUTH_TOKEN_KEY)));
 
   useEffect(() => {
-    const stored = localStorage.getItem(TOKEN_KEY);
+    const handleUnauthorized = () => {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      setToken(null);
+      setUser(null);
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+  }, []);
+
+  useEffect(() => {
+    const stored = localStorage.getItem(AUTH_TOKEN_KEY);
     if (!stored) {
       setLoading(false);
       return;
     }
+    let active = true;
     api
       .getMe(stored)
       .then((u) => {
+        if (!active) return;
         setUser(u);
         setToken(stored);
       })
       .catch(() => {
-        localStorage.removeItem(TOKEN_KEY);
+        if (!active) return;
+        localStorage.removeItem(AUTH_TOKEN_KEY);
         setUser(null);
         setToken(null);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
     const res = await api.login(email, password);
-    localStorage.setItem(TOKEN_KEY, res.access_token);
+    localStorage.setItem(AUTH_TOKEN_KEY, res.access_token);
     setToken(res.access_token);
     setUser(res.user);
   };
 
   const signup = async (fullName: string, email: string, password: string) => {
     const res = await api.signup(fullName, email, password);
-    localStorage.setItem(TOKEN_KEY, res.access_token);
+    localStorage.setItem(AUTH_TOKEN_KEY, res.access_token);
     setToken(res.access_token);
     setUser(res.user);
   };
@@ -61,7 +78,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // ignore network error on logout
       }
     }
-    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(AUTH_TOKEN_KEY);
     setToken(null);
     setUser(null);
   };

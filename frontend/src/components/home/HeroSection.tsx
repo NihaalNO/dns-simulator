@@ -1,13 +1,17 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowRight, Search } from "lucide-react";
 import { api } from "../../lib/api";
+import { ProtectedLink } from "../RouteGuards";
+import { useAuth } from "../../context/AuthContext";
 import type { LookupResponse, RecordType } from "../../types/dns";
 
 const EXAMPLE_DOMAINS = ["google.com", "youtube.com", "github.com", "instagram.com"];
 const RECORD_TYPES: RecordType[] = ["A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA"];
 
 export const HeroSection: React.FC = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [domain, setDomain] = useState("github.com");
   const [recordType, setRecordType] = useState<RecordType>("A");
   const [loading, setLoading] = useState(false);
@@ -17,6 +21,10 @@ export const HeroSection: React.FC = () => {
   const runLookup = async (targetDomain = domain, targetType = recordType) => {
     setDomain(targetDomain);
     setRecordType(targetType);
+    if (!user) {
+      navigate("/login", { state: { from: { pathname: "/lookup" } } });
+      return;
+    }
     setLoading(true);
     setOfflineError(null);
     try {
@@ -51,13 +59,13 @@ export const HeroSection: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link to="/visualizer" className="wf-btn-primary">
+              <ProtectedLink to="/visualizer" className="wf-btn-primary">
                 <span>Explore DNS visualizer</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link to="/lookup" className="wf-btn-secondary">
+              </ProtectedLink>
+              <ProtectedLink to="/lookup" className="wf-btn-secondary">
                 <span>Try live lookup</span>
-              </Link>
+              </ProtectedLink>
             </div>
 
             {/* Signage Specification Strip */}

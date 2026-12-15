@@ -34,6 +34,9 @@ class DNSQueryModel(Base):
     __tablename__ = "dns_queries"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=True
+    )
     domain: Mapped[str] = mapped_column(String(255), nullable=False)
     record_type: Mapped[str] = mapped_column(String(10), nullable=False)
     resolved_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -65,6 +68,9 @@ class SimulationSessionModel(Base):
     __tablename__ = "simulation_sessions"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=True
+    )
     domain: Mapped[str] = mapped_column(String(255), nullable=False)
     resolution_mode: Mapped[str] = mapped_column(String(16), nullable=False)
     simulation_status: Mapped[str] = mapped_column(String(24), nullable=False, default="completed")
@@ -78,7 +84,10 @@ class ApplicationSettingModel(Base):
     __tablename__ = "application_settings"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    setting_key: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=True
+    )
+    setting_key: Mapped[str] = mapped_column(String(64), nullable=False)
     setting_value: Mapped[Any] = mapped_column(JSONType, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
