@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { DomainFlowLogo } from "../components/Logo";
-import { GoogleAuthButton } from "../components/GoogleAuthButton";
 import { useAuth } from "../context/AuthContext";
 
 export const SignupPage: React.FC = () => {
@@ -159,18 +158,6 @@ export const SignupPage: React.FC = () => {
             <span>{submitting ? "Creating account..." : "Create account"}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
-
-          <div className="relative flex items-center py-1">
-            <div className="flex-grow border-t border-[var(--color-rule)]" />
-            <span className="mx-3 shrink-0 text-xs text-[var(--color-muted)]">or</span>
-            <div className="flex-grow border-t border-[var(--color-rule)]" />
-          </div>
-
-          <GoogleAuthButton
-            redirectTo={redirectTarget}
-            disabled={submitting}
-            onError={(msg) => setFormError(msg)}
-          />
         </form>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-ink-2)]">

@@ -1,13 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
-from app.schemas import (
-    AuthResponse,
-    LoginRequest,
-    SignupRequest,
-    SupabaseOAuthRequest,
-    UserResponse,
-)
+from app.schemas import AuthResponse, LoginRequest, SignupRequest, UserResponse
 from app.services.auth_service import auth_service
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
@@ -43,11 +37,6 @@ def signup(payload: SignupRequest) -> AuthResponse:
 @router.post("/login", response_model=AuthResponse)
 def login(payload: LoginRequest) -> AuthResponse:
     return auth_service.login(payload)
-
-
-@router.post("/oauth/supabase", response_model=AuthResponse)
-def exchange_supabase_oauth(payload: SupabaseOAuthRequest) -> AuthResponse:
-    return auth_service.authenticate_supabase_oauth(payload.access_token)
 
 
 @router.get("/me", response_model=UserResponse)

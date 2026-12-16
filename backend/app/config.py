@@ -11,8 +11,6 @@ class Settings(BaseSettings):
         "https://dns-simulator-iota.vercel.app,http://localhost:5173,http://127.0.0.1:5173"
     )
     database_url: str = ""
-    supabase_url: str = ""
-    supabase_anon_key: str = ""
     default_dns_resolver: str = "8.8.8.8"
     dns_timeout_seconds: float = 5.0
 

@@ -8,10 +8,8 @@ from datetime import datetime, timedelta, timezone
 from threading import Lock
 from typing import Dict, Optional
 
-import httpx
 from fastapi import HTTPException, status
 
-from app.config import get_settings
 from app.database import UserModel, UserSessionModel, db_manager
 from app.schemas import AuthResponse, LoginRequest, SignupRequest, UserResponse
 
@@ -173,125 +171,6 @@ class AuthService:
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail="Invalid email or password.",
                 )
-
-        return self._issue_session_memory(user_dict)
-
-    def authenticate_supabase_oauth(self, supabase_access_token: str) -> AuthResponse:
-        settings = get_settings()
-        supabase_url = (settings.supabase_url or "").strip().rstrip("/")
-        supabase_anon_key = (settings.supabase_anon_key or "").strip()
-
-        if not supabase_url or not supabase_anon_key:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Supabase OAuth verification is not configured on the backend (SUPABASE_URL / SUPABASE_ANON_KEY).",
-            )
-
-        try:
-            resp = httpx.get(
-                f"{supabase_url}/auth/v1/user",
-                headers={
-                    "Authorization": f"Bearer {supabase_access_token}",
-                    "apikey": supabase_anon_key,
-                },
-                timeout=8.0,
-            )
-        except httpx.HTTPError as exc:
-            logger.warning("Failed to contact Supabase Auth (%s).", exc)
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Unable to verify Google OAuth session with Supabase.",
-            ) from exc
-
-        if resp.status_code != 200:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid or expired Google OAuth session.",
-            )
-
-        supa_user = resp.json()
-        email = (supa_user.get("email") or "").strip().lower()
-        if not email or not EMAIL_RE.match(email):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Google account did not provide a valid email address.",
-            )
-
-        metadata = supa_user.get("user_metadata") or {}
-        raw_name = (
-            metadata.get("full_name")
-            or metadata.get("name")
-            or email.split("@", 1)[0]
-        )
-        full_name = str(raw_name).strip()[:120] or "DomainFlow User"
-        if len(full_name) < 2:
-            full_name = f"{full_name} User"
-
-        return self._find_or_create_oauth_user(email=email, full_name=full_name)
-
-    def _find_or_create_oauth_user(self, *, email: str, full_name: str) -> AuthResponse:
-        now = datetime.now(timezone.utc)
-        user_id = uuid.uuid4()
-        # OAuth users get a random unguessable password hash (cannot log in via password unless reset)
-        oauth_pw_hash = _hash_password(secrets.token_urlsafe(48))
-
-        session = db_manager.get_session()
-        if session is not None:
-            try:
-                existing = session.query(UserModel).filter(UserModel.email == email).first()
-                if existing:
-                    return self._issue_session_db(
-                        session,
-                        UserResponse(
-                            id=str(existing.id),
-                            full_name=existing.full_name,
-                            email=existing.email,
-                            role=existing.role,
-                            created_at=existing.created_at,
-                        ),
-                    )
-                user_row = UserModel(
-                    id=user_id,
-                    full_name=full_name,
-                    email=email,
-                    password_hash=oauth_pw_hash,
-                    role="learner",
-                    created_at=now,
-                    updated_at=now,
-                )
-                session.add(user_row)
-                session.commit()
-                return self._issue_session_db(
-                    session,
-                    UserResponse(
-                        id=str(user_row.id),
-                        full_name=user_row.full_name,
-                        email=user_row.email,
-                        role=user_row.role,
-                        created_at=user_row.created_at,
-                    ),
-                )
-            except Exception as exc:
-                session.rollback()
-                logger.warning("DB OAuth user lookup/create failed (%s); falling back to memory.", exc)
-            finally:
-                session.close()
-
-        with self._lock:
-            existing_mem = self._users_by_email.get(email)
-            if existing_mem:
-                user_dict = existing_mem
-            else:
-                user_dict = {
-                    "id": str(user_id),
-                    "full_name": full_name,
-                    "email": email,
-                    "password_hash": oauth_pw_hash,
-                    "role": "learner",
-                    "created_at": now,
-                }
-                self._users_by_email[email] = user_dict
-                self._users_by_id[str(user_id)] = user_dict
 
         return self._issue_session_memory(user_dict)
 

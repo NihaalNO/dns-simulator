@@ -42,8 +42,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (
     res.status === 401 &&
     !path.startsWith("/api/auth/login") &&
-    !path.startsWith("/api/auth/signup") &&
-    !path.startsWith("/api/auth/oauth/")
+    !path.startsWith("/api/auth/signup")
   ) {
     localStorage.removeItem(AUTH_TOKEN_KEY);
     window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
@@ -139,12 +138,6 @@ export const api = {
     request<AuthResponse>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
-    }),
-
-  exchangeSupabaseOAuth: (accessToken: string) =>
-    request<AuthResponse>("/api/auth/oauth/supabase", {
-      method: "POST",
-      body: JSON.stringify({ access_token: accessToken }),
     }),
 
   getMe: (token: string) =>

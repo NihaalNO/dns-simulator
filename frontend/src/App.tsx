@@ -6,7 +6,6 @@ import { Layout } from "./components/Layout";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { SignupPage } from "./pages/SignupPage";
-import { AuthCallbackPage } from "./pages/AuthCallbackPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LookupPage } from "./pages/LookupPage";
 import { VisualizerPage } from "./pages/VisualizerPage";
@@ -21,9 +20,8 @@ export const App: React.FC = () => {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public Landing Page & OAuth Callback */}
+          {/* Public Landing Page */}
           <Route path="/" element={<HomePage />} />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
           {/* Public-Only Auth Routes (redirect authenticated users to dashboard) */}
           <Route element={<PublicOnlyRoute />}>
