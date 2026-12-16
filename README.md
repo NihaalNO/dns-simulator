@@ -257,7 +257,7 @@ npm run build
 
 ## CI/CD PIPELINE AND DEPLOYMENT
 
-DomainFlow uses **GitHub Actions** for Continuous Integration and **Vercel CLI** (gated on CI completion) for Continuous Deployment of the React/Vite frontend.
+DomainFlow uses **GitHub Actions** for Continuous Integration and **Vercel Git Integration** (`https://dns-simulator-iota.vercel.app`) for Preview & Production deployments of the React/Vite frontend.
 
 ```mermaid
 flowchart TD
@@ -267,21 +267,20 @@ flowchart TD
     CI --> SEC["Security & DB Validation (env check, secret scan, SQL migrations)"]
 
     FE & BE & SEC --> Gate{"All CI Checks Passed?"}
-    Gate -- "No" --> Fail["Block Merge & Deployment"]
-    Gate -- "Yes (Same-Repo PR)" --> Preview["Preview Deploy (.github/workflows/preview-deploy.yml)"]
-    Gate -- "Yes (Push to main)" --> Prod["Production Deploy (.github/workflows/production-deploy.yml)"]
+    Gate -- "No" --> Fail["Block Merge"]
+    Gate -- "Yes (PR)" --> Preview["Vercel Git Integration (Preview URL)"]
+    Gate -- "Yes (Push to main)" --> Prod["Vercel Git Integration (Production)"]
 ```
 
-### Workflows
-1. **[`.github/workflows/ci.yml`](.github/workflows/ci.yml)**: Runs `Frontend CI`, `Backend CI`, and `Security & Database Validation` with `contents: read` permissions.
-2. **[`.github/workflows/preview-deploy.yml`](.github/workflows/preview-deploy.yml)**: Triggered via `workflow_run` only on same-repository PRs (`head_repository.full_name == github.repository`) after `CI` succeeds.
-3. **[`.github/workflows/production-deploy.yml`](.github/workflows/production-deploy.yml)**: Triggered via `workflow_run` only on pushes to `main` after `CI` succeeds (`cancel-in-progress: false`, enforces `VITE_API_BASE_URL`).
+### Workflow
+- **[`.github/workflows/ci.yml`](.github/workflows/ci.yml)**: Runs `Frontend CI`, `Backend CI`, and `Security & Database Validation` with `contents: read` permissions on every pull request and push to `main`.
 
-### Required GitHub Secrets & Variables
-Configure in **GitHub Repository → Settings → Secrets and variables → Actions**:
-- **Secrets**: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`
-- **Variables**: `VITE_API_BASE_URL` (HTTPS URL of the deployed FastAPI backend — required for production builds), `VITE_SUPABASE_URL` *(optional)*, `VITE_SUPABASE_ANON_KEY` *(optional, public anon key only)*
+### Vercel Environment Variables
+Configure in **Vercel Project (`dns-simulator`) → Settings → Environment Variables**:
+- `VITE_API_BASE_URL` = `https://domainflow-api.onrender.com`
+- `VITE_SUPABASE_URL` *(optional)*
+- `VITE_SUPABASE_ANON_KEY` *(optional, public anon key only)*
 
 ### Backend Hosting & Branch Protection
-- **FastAPI Backend**: Deploying `frontend/` to Vercel ([`frontend/vercel.json`](frontend/vercel.json)) does **not** deploy `backend/`. Host `backend/` on a Python runtime (e.g., Railway, Render, Fly.io, Cloud Run) running `uvicorn app.main:app --host 0.0.0.0 --port $PORT` with `CORS_ORIGINS` set to your Vercel domain.
+- **FastAPI Backend**: Hosted separately on Render (`https://domainflow-api.onrender.com`) running `uvicorn app.main:app --host 0.0.0.0 --port $PORT` with `CORS_ORIGINS` allowing `https://dns-simulator-iota.vercel.app` and `http://localhost:5173`.
 - **Branch Protection**: Require `Frontend CI`, `Backend CI`, and `Security & Database Validation` before merging into `main`.
