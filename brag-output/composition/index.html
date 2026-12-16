@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>DomainFlow — Product Launch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --paper: #f2f4f8;
+        --paper-2: #e3e7ee;
+        --paper-3: #fefeff;
+        --ink: #161a26;
+        --ink-2: #3a4152;
+        --muted: #5a6478;
+        --rule: #c5ccd9;
+        --accent: #2563eb;
+        --accent-soft: #eef2ff;
+        --accent-2: #f59e0b;
+        --success: #047857;
+        --success-bg: #ecfdf5;
+        --error: #be123c;
+        --error-bg: #fff1f2;
+        --font-display: "Chivo Mono", ui-monospace, monospace;
+        --font-body: "Inter", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+
+      /* Subtle architectural dot grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(22, 26, 38, 0.05) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(22, 26, 38, 0.05) 1px, transparent 1px);
+        background-size: 48px 48px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .bg-halo {
+        position: absolute;
+        width: 1100px;
+        height: 1100px;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0) 70%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 2;
+      }
+
+      /* Shared Wayfind UI primitives */
+      .wf-card {
+        background: var(--paper-3);
+        border: 2px solid var(--ink);
+      }
+
+      .wf-plate {
+        background: var(--ink);
+        color: var(--paper-3);
+        border: 2px solid var(--ink);
+      }
+
+      .wf-shadow {
+        box-shadow: 10px 10px 0 rgba(22, 26, 38, 0.12);
+      }
+
+      .wf-shadow-accent {
+        box-shadow: 8px 8px 0 var(--accent);
+      }
+
+      .font-display {
+        font-family: var(--font-display);
+      }
+
+      .font-mono {
+        font-family: var(--font-mono);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      .badge-blue {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: #1d4ed8;
+      }
+
+      .badge-green {
+        background: var(--success-bg);
+        border-color: var(--success);
+        color: var(--success);
+      }
+
+      .badge-amber {
+        background: #fef3c7;
+        border-color: #b45309;
+        color: #92400e;
+      }
+
+      .badge-red {
+        background: var(--error-bg);
+        border-color: var(--error);
+        color: var(--error);
+      }
+
+      /* ================= SCENE 1: THE HOOK ================= */
+      #scene-1 {
+        background: transparent;
+      }
+
+      .s1-center {
+        position: relative;
+        z-index: 5;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 56px;
+        padding: 0 120px;
+      }
+
+      #s1-headline {
+        font-family: var(--font-display);
+        font-size: 58px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        text-align: center;
+        max-width: 1120px;
+        line-height: 1.12;
+      }
+
+      .browser-shell {
+        width: 1120px;
+        background: var(--paper-3);
+        border: 2.5px solid var(--ink);
+        box-shadow: 14px 14px 0 rgba(22, 26, 38, 0.14);
+        overflow: visible;
+        position: relative;
+      }
+
+      .browser-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        background: var(--paper-2);
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .browser-dots {
+        display: flex;
+        gap: 10px;
+      }
+
+      .browser-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1.5px solid var(--ink);
+        background: var(--paper-3);
+      }
+
+      .browser-dot.active {
+        background: var(--accent);
+      }
+
+      .browser-tab {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--paper-3);
+        border: 1.5px solid var(--ink);
+        padding: 5px 16px;
+      }
+
+      .browser-bar-wrap {
+        padding: 28px 32px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+      }
+
+      .address-bar {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 24px;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .lock-pill {
+        padding: 4px 10px;
+        background: var(--success-bg);
+        border: 1.5px solid var(--success);
+        color: var(--success);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .go-btn {
+        padding: 18px 32px;
+        background: var(--accent);
+        color: #ffffff;
+        border: 2px solid var(--ink);
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      #s1-query-packet {
+        position: absolute;
+        left: 32px;
+        top: 132px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 20px;
+        background: var(--accent);
+        color: #ffffff;
+        border: 2px solid var(--ink);
+        box-shadow: 0 0 28px rgba(37, 99, 235, 0.45);
+        font-family: var(--font-mono);
+        font-size: 17px;
+        font-weight: 700;
+        white-space: nowrap;
+        z-index: 20;
+      }
+
+      .packet-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #93c5fd;
+      }
+
+      /* ================= SCENE 2: PRODUCT REVEAL ================= */
+      #scene-2 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 56px 96px;
+        gap: 32px;
+      }
+
+      .s2-header {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      #s2-title {
+        font-family: var(--font-display);
+        font-size: 56px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+
+      #s2-dashboard {
+        width: 1560px;
+        background: var(--paper-3);
+        border: 2.5px solid var(--ink);
+        box-shadow: 16px 16px 0 rgba(22, 26, 38, 0.14);
+        overflow: hidden;
+      }
+
+      .app-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 28px;
+        background: var(--paper-3);
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .app-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .app-nav {
+        display: flex;
+        gap: 8px;
+      }
+
+      .app-nav-item {
+        padding: 7px 14px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink-2);
+        border: 1.5px solid transparent;
+      }
+
+      .app-nav-item.active {
+        background: var(--ink);
+        color: var(--paper-3);
+        border-color: var(--ink);
+      }
+
+      .dash-body {
+        padding: 32px;
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .dash-title-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 18px;
+      }
+
+      .dash-title-row h2 {
+        font-family: var(--font-display);
+        font-size: 34px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .dash-title-row p {
+        font-size: 16px;
+        color: var(--ink-2);
+        margin-top: 6px;
+      }
+
+      .quick-lookup-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        background: var(--paper-3);
+        border: 2px solid var(--ink);
+      }
+
+      .quick-btns {
+        display: flex;
+        border: 2px solid var(--ink);
+      }
+
+      .quick-btn {
+        padding: 10px 18px;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--paper-3);
+        border-right: 2px solid var(--ink);
+      }
+
+      .quick-btn:last-child {
+        border-right: none;
+      }
+
+      .quick-btn.active {
+        background: var(--ink);
+        color: var(--paper-3);
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+      }
+
+      .kpi-box {
+        padding: 22px 24px;
+        background: var(--paper-3);
+        border: 2px solid var(--ink);
+      }
+
+      .kpi-box.dark {
+        background: var(--ink);
+        color: var(--paper-3);
+      }
+
+      .kpi-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .kpi-box.dark .kpi-label {
+        color: #e2e8f0;
+      }
+
+      .kpi-val {
+        margin-top: 10px;
+        font-family: var(--font-display);
+        font-size: 38px;
+        font-weight: 800;
+      }
+
+      .kpi-amber {
+        color: #fbbf24;
+      }
+
+      .kpi-blue {
+        color: var(--accent);
+      }
+
+      /* ================= SCENE 3: DNS RESOLUTION VISUALIZER ================= */
+      #scene-3 {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 52px 96px;
+        gap: 28px;
+      }
+
+      .s3-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      #s3-title {
+        font-family: var(--font-display);
+        font-size: 52px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+
+      .s3-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .viz-canvas {
+        position: relative;
+        width: 1728px;
+        height: 700px;
+        background: var(--paper-3);
+        border: 2.5px solid var(--ink);
+        box-shadow: 14px 14px 0 rgba(22, 26, 38, 0.12);
+        overflow: hidden;
+      }
+
+      .viz-dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(22, 26, 38, 0.14) 1.2px, transparent 1.2px);
+        background-size: 24px 24px;
+      }
+
+      .viz-svg {
+        position: absolute;
+        inset: 0;
+        width: 1728px;
+        height: 700px;
+        z-index: 2;
+      }
+
+      .viz-node {
+        position: absolute;
+        width: 310px;
+        padding: 18px 20px;
+        background: var(--paper-3);
+        border: 2.5px solid var(--ink);
+        z-index: 5;
+        transition: none;
+      }
+
+      .viz-node-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .viz-node-sub {
+        margin-top: 6px;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .viz-node-tag {
+        margin-top: 10px;
+        display: inline-block;
+        padding: 3px 9px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      #viz-packet {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 3px solid var(--ink);
+        box-shadow: 0 0 24px rgba(37, 99, 235, 0.75);
+        z-index: 10;
+      }
+
+      .s3-status-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        background: var(--ink);
+        color: var(--paper-3);
+        border: 2px solid var(--ink);
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      /* ================= SCENE 4: FEATURE SHOWCASE ================= */
+      #scene-4 {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 56px 96px;
+        gap: 30px;
+      }
+
+      .s4-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 18px;
+      }
+
+      .s4-header h2 {
+        font-family: var(--font-display);
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+
+      .s4-top-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      .s4-bottom-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+
+      .feature-card {
+        background: var(--paper-3);
+        border: 2.5px solid var(--ink);
+        box-shadow: 10px 10px 0 rgba(22, 26, 38, 0.1);
+        padding: 26px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .fc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .fc-title {
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .fc-desc {
+        font-size: 15px;
+        color: var(--ink-2);
+        line-height: 1.45;
+      }
+
+      .mode-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .mode-box {
+        padding: 14px 16px;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+      }
+
+      .mode-box.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+
+      .mode-box-title {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .mode-box-sub {
+        margin-top: 4px;
+        font-size: 13px;
+        color: var(--ink-2);
+      }
+
+      .cache-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .record-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .rec-pill {
+        padding: 6px 12px;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .rec-pill.hi {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .failure-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .failure-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .bar-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .bar-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .bar-track {
+        flex: 1;
+        height: 16px;
+        background: var(--paper-2);
+        border: 1.5px solid var(--ink);
+      }
+
+      .bar-fill {
+        height: 100%;
+        background: var(--accent);
+      }
+
+      /* ================= SCENE 5: FINAL REVEAL ================= */
+      #scene-5 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 64px 120px;
+        gap: 36px;
+        text-align: center;
+      }
+
+      .s5-brand-lock {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .s5-wordmark {
+        font-family: var(--font-display);
+        font-size: 84px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+
+      #s5-tagline {
+        font-family: var(--font-display);
+        font-size: 40px;
+        font-weight: 700;
+        color: var(--ink-2);
+        max-width: 1100px;
+        line-height: 1.25;
+      }
+
+      .s5-mini-strip {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 26px;
+        background: var(--paper-3);
+        border: 2px solid var(--ink);
+        box-shadow: 10px 10px 0 rgba(22, 26, 38, 0.1);
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      #s5-cta {
+        padding: 22px 48px;
+        background: var(--ink);
+        color: var(--paper-3);
+        border: 2.5px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--accent);
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="22"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div class="bg-grid" id="bg-grid"></div>
+      <div class="bg-halo" id="bg-halo"></div>
+
+      <!-- AUDIO: Music bed + SFX (Voiceover disabled) -->
+      <audio
+        id="bg-music"
+        data-start="0"
+        data-duration="22"
+        data-track-index="10"
+        data-volume="0.32"
+        data-fade-in="0.4"
+        data-fade-out="1.6"
+        src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"
+      ></audio>
+      <audio id="sfx-1" data-start="1.10" data-duration="0.02" data-track-index="11" data-volume="0.65" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-2" data-start="1.80" data-duration="0.10" data-track-index="12" data-volume="0.72" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-3" data-start="3.20" data-duration="0.18" data-track-index="13" data-volume="0.78" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+      <audio id="sfx-4" data-start="7.02" data-duration="0.02" data-track-index="14" data-volume="0.65" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-5" data-start="7.52" data-duration="0.02" data-track-index="15" data-volume="0.65" src="assets/sfx/interface/click_005.ogg"></audio>
+      <audio id="sfx-6" data-start="8.02" data-duration="0.02" data-track-index="16" data-volume="0.65" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-7" data-start="8.52" data-duration="0.02" data-track-index="17" data-volume="0.65" src="assets/sfx/interface/click_005.ogg"></audio>
+      <audio id="sfx-8" data-start="9.02" data-duration="0.02" data-track-index="18" data-volume="0.65" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-9" data-start="9.52" data-duration="0.10" data-track-index="19" data-volume="0.75" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-10" data-start="11.52" data-duration="0.08" data-track-index="20" data-volume="0.68" src="assets/sfx/interface/switch_007.ogg"></audio>
+      <audio id="sfx-11" data-start="12.02" data-duration="0.02" data-track-index="21" data-volume="0.62" src="assets/sfx/interface/click_002.ogg"></audio>
+      <audio id="sfx-12" data-start="12.52" data-duration="0.02" data-track-index="22" data-volume="0.62" src="assets/sfx/interface/click_002.ogg"></audio>
+      <audio id="sfx-13" data-start="13.01" data-duration="0.02" data-track-index="23" data-volume="0.62" src="assets/sfx/interface/click_002.ogg"></audio>
+      <audio id="sfx-14" data-start="13.51" data-duration="0.02" data-track-index="24" data-volume="0.62" src="assets/sfx/interface/click_002.ogg"></audio>
+      <audio id="sfx-15" data-start="17.52" data-duration="1.2" data-track-index="25" data-volume="0.78" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+
+      <!-- ================= SCENE 1: THE HOOK (0 - 3.2s) ================= -->
+      <section id="scene-1" class="clip" data-start="0" data-duration="3.2" data-track-index="0">
+        <div class="s1-center">
+          <h1 id="s1-headline">Ever wondered how the internet finds a website?</h1>
+          <div id="s1-browser" class="browser-shell">
+            <div class="browser-top">
+              <div class="browser-dots">
+                <span class="browser-dot active"></span>
+                <span class="browser-dot"></span>
+                <span class="browser-dot"></span>
+              </div>
+              <div class="browser-tab">New Tab — DNS Stub Resolver</div>
+              <span class="badge badge-blue">UDP/53</span>
+            </div>
+            <div class="browser-bar-wrap">
+              <div class="address-bar">
+                <span class="lock-pill">HTTPS</span>
+                <span id="s1-url">google.com</span>
+              </div>
+              <div class="go-btn">Resolve →</div>
+              <div id="s1-query-packet">
+                <span class="packet-dot"></span>
+                <span>DNS QUERY: google.com IN A</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SCENE 2: PRODUCT REVEAL (3.2 - 6.2s) ================= -->
+      <section id="scene-2" class="clip" data-start="3.2" data-duration="3.0" data-track-index="1">
+        <div class="s2-header" id="s2-header">
+          <svg width="68" height="68" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="9" fill="#2563EB" />
+            <circle cx="18" cy="18" r="10" stroke="white" stroke-width="1.75" stroke-opacity="0.95" />
+            <ellipse cx="18" cy="18" rx="4.5" ry="10" stroke="white" stroke-width="1.5" stroke-opacity="0.85" />
+            <path d="M8.5 14.5H27.5" stroke="white" stroke-width="1.4" stroke-opacity="0.8" />
+            <path d="M8.5 21.5H27.5" stroke="white" stroke-width="1.4" stroke-opacity="0.8" />
+            <circle cx="25.5" cy="10.5" r="2.5" fill="#93C5FD" stroke="#2563EB" stroke-width="1.2" />
+          </svg>
+          <h1 id="s2-title">Meet DomainFlow.</h1>
+        </div>
+
+        <div id="s2-dashboard">
+          <div class="app-topbar">
+            <div class="app-brand">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="36" height="36" rx="9" fill="#2563EB" />
+                <circle cx="18" cy="18" r="10" stroke="white" stroke-width="1.75" />
+                <ellipse cx="18" cy="18" rx="4.5" ry="10" stroke="white" stroke-width="1.5" />
+                <path d="M8.5 14.5H27.5" stroke="white" stroke-width="1.4" />
+                <path d="M8.5 21.5H27.5" stroke="white" stroke-width="1.4" />
+                <circle cx="25.5" cy="10.5" r="2.5" fill="#93C5FD" stroke="#2563EB" stroke-width="1.2" />
+              </svg>
+              <span>DomainFlow</span>
+            </div>
+            <div class="app-nav">
+              <span class="app-nav-item active">Dashboard</span>
+              <span class="app-nav-item">Lookup</span>
+              <span class="app-nav-item">Visualizer</span>
+              <span class="app-nav-item">Cache</span>
+              <span class="app-nav-item">Records</span>
+              <span class="app-nav-item">Failures</span>
+              <span class="app-nav-item">Analytics</span>
+            </div>
+            <span class="badge badge-green">dnspython live</span>
+          </div>
+
+          <div class="dash-body">
+            <div class="dash-title-row">
+              <div>
+                <h2>Dashboard</h2>
+                <p>Live overview of your DNS lookups, cache performance, and protocol simulations.</p>
+              </div>
+              <div style="display:flex; gap:12px;">
+                <span class="badge badge-blue">New DNS lookup</span>
+                <span class="badge">Open visualizer</span>
+              </div>
+            </div>
+
+            <div class="quick-lookup-bar">
+              <span style="font-family:var(--font-mono); font-size:15px; font-weight:700;">Run live DNS lookup:</span>
+              <div class="quick-btns">
+                <span class="quick-btn active">google.com</span>
+                <span class="quick-btn">youtube.com</span>
+                <span class="quick-btn">github.com</span>
+                <span class="quick-btn">instagram.com</span>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box dark">
+                <div class="kpi-label">Total DNS queries</div>
+                <div class="kpi-val kpi-amber">1,248</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Avg latency</div>
+                <div class="kpi-val">18.4 ms</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Cache hit rate</div>
+                <div class="kpi-val kpi-blue">74.2%</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Protocol simulations</div>
+                <div class="kpi-val">36</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SCENE 3: DNS RESOLUTION VISUALIZER (6.2 - 11.4s) ================= -->
+      <section id="scene-3" class="clip" data-start="6.2" data-duration="5.2" data-track-index="2">
+        <div class="s3-header">
+          <h2 id="s3-title">Visualize every DNS query.</h2>
+          <div class="s3-controls">
+            <span class="badge">Domain: google.com</span>
+            <span class="badge badge-blue">Type: A</span>
+            <span class="badge badge-green">Mode: Recursive (RD=1)</span>
+          </div>
+        </div>
+
+        <div class="viz-canvas" id="viz-canvas">
+          <div class="viz-dots"></div>
+          <svg class="viz-svg" viewBox="0 0 1728 700" fill="none">
+            <!-- Edges connecting the 6 topology nodes -->
+            <path d="M 380 340 L 540 340" stroke="#161a26" stroke-width="3" stroke-dasharray="8 6" />
+            <path d="M 850 340 L 1060 140" stroke="#2563eb" stroke-width="3" />
+            <path d="M 850 340 L 1060 340" stroke="#2563eb" stroke-width="3" />
+            <path d="M 850 340 L 1060 540" stroke="#2563eb" stroke-width="3" />
+            <path d="M 695 405 L 695 540 L 380 540" stroke="#047857" stroke-width="3" />
+          </svg>
+
+          <!-- Node 1: Client / Browser -->
+          <div class="viz-node" id="node-1" style="left:70px; top:275px;">
+            <div class="viz-node-title">1. Client / Browser</div>
+            <div class="viz-node-sub">Stub resolver</div>
+            <span class="viz-node-tag">Query: google.com IN A</span>
+          </div>
+
+          <!-- Node 2: Recursive DNS Resolver -->
+          <div class="viz-node" id="node-2" style="left:540px; top:275px;">
+            <div class="viz-node-title">2. Recursive DNS Resolver</div>
+            <div class="viz-node-sub">8.8.8.8 / ISP resolver</div>
+            <span class="viz-node-tag">Cache MISS → Iterative</span>
+          </div>
+
+          <!-- Node 3: Root DNS Server -->
+          <div class="viz-node" id="node-3" style="left:1060px; top:70px;">
+            <div class="viz-node-title">3. Root DNS Server</div>
+            <div class="viz-node-sub">a.root-servers.net (.)</div>
+            <span class="viz-node-tag">Referral → .com NS</span>
+          </div>
+
+          <!-- Node 4: TLD DNS Server -->
+          <div class="viz-node" id="node-4" style="left:1060px; top:275px;">
+            <div class="viz-node-title">4. TLD DNS Server</div>
+            <div class="viz-node-sub">.com / .org / .io</div>
+            <span class="viz-node-tag">Referral → ns1.google.com</span>
+          </div>
+
+          <!-- Node 5: Authoritative DNS Server -->
+          <div class="viz-node" id="node-5" style="left:1060px; top:480px;">
+            <div class="viz-node-title">5. Authoritative DNS Server</div>
+            <div class="viz-node-sub">Zone holder (AA=1)</div>
+            <span class="viz-node-tag">Answer: 142.250.190.46</span>
+          </div>
+
+          <!-- Node 6: Final IP Address -->
+          <div class="viz-node" id="node-6" style="left:70px; top:480px;">
+            <div class="viz-node-title">6. Final IP Address</div>
+            <div class="viz-node-sub">Ready for TCP/TLS</div>
+            <span class="viz-node-tag">NOERROR • TTL 300s</span>
+          </div>
+
+          <div id="viz-packet" data-layout-allow-occlusion></div>
+        </div>
+
+        <div class="s3-status-bar">
+          <span>TRACE: Browser → Recursive Resolver → Root (.) → TLD (.com) → Authoritative (AA=1) → 142.250.190.46</span>
+          <span style="color:#f59e0b;">NOERROR • 6/6 HOPS</span>
+        </div>
+      </section>
+
+      <!-- ================= SCENE 4: FEATURE SHOWCASE (11.4 - 17.4s) ================= -->
+      <section id="scene-4" class="clip" data-start="11.4" data-duration="6.0" data-track-index="3">
+        <div class="s4-header">
+          <h2>Inside DomainFlow</h2>
+          <span class="badge badge-blue">5 Interactive Modules</span>
+        </div>
+
+        <div class="s4-top-row">
+          <!-- Card 1: Recursive vs Iterative -->
+          <div class="feature-card" id="fc-1">
+            <div class="fc-head">
+              <div class="fc-title">Recursive vs. Iterative</div>
+              <span class="badge badge-blue">Visualizer</span>
+            </div>
+            <p class="fc-desc">Switch resolution modes to compare full resolver delegation against step-by-step client referrals.</p>
+            <div class="mode-split">
+              <div class="mode-box active">
+                <div class="mode-box-title">Recursive (RD=1)</div>
+                <div class="mode-box-sub">Resolver chases Root → TLD → Auth</div>
+              </div>
+              <div class="mode-box">
+                <div class="mode-box-title">Iterative (RD=0)</div>
+                <div class="mode-box-sub">Client follows NS referrals directly</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: DNS Cache Lab -->
+          <div class="feature-card" id="fc-2">
+            <div class="fc-head">
+              <div class="fc-title">DNS Cache Lab</div>
+              <span class="badge badge-amber">TTL &amp; Benchmark</span>
+            </div>
+            <p class="fc-desc">Inspect live backend cache entries, override TTLs, simulate expiration, and benchmark HIT vs MISS latency.</p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="cache-row">
+                <span>github.com • A</span>
+                <span style="color:var(--accent);">TTL: 58s</span>
+              </div>
+              <div class="cache-row">
+                <span>Uncached MISS: 42.1 ms</span>
+                <span style="color:var(--success);">Cached HIT: 1.4 ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s4-bottom-row">
+          <!-- Card 3: DNS Record Explorer -->
+          <div class="feature-card" id="fc-3">
+            <div class="fc-head">
+              <div class="fc-title">DNS Record Explorer</div>
+              <span class="badge badge-green">Live dnspython</span>
+            </div>
+            <p class="fc-desc">Inspect all forward &amp; reverse DNS record types with parsed priorities and TTLs.</p>
+            <div class="record-pills">
+              <span class="rec-pill hi">A</span>
+              <span class="rec-pill">AAAA</span>
+              <span class="rec-pill">CNAME</span>
+              <span class="rec-pill">MX</span>
+              <span class="rec-pill">NS</span>
+              <span class="rec-pill">TXT</span>
+            </div>
+          </div>
+
+          <!-- Card 4: DNS Failure Simulator -->
+          <div class="feature-card" id="fc-4">
+            <div class="fc-head">
+              <div class="fc-title">DNS Failure Simulator</div>
+              <span class="badge badge-red">Isolated Lab</span>
+            </div>
+            <p class="fc-desc">Timeout, NXDOMAIN &amp; SERVFAIL lab.</p>
+            <div class="failure-list">
+              <div class="failure-item">
+                <span>DNS timeout</span>
+                <span style="color:var(--error);">UDP/53 drop</span>
+              </div>
+              <div class="failure-item">
+                <span>NXDOMAIN / SERVFAIL</span>
+                <span style="color:var(--error);">DNSSEC / Zone</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: Analytics Dashboard -->
+          <div class="feature-card" id="fc-5">
+            <div class="fc-head">
+              <div class="fc-title">Analytics Dashboard</div>
+              <span class="badge">Telemetry</span>
+            </div>
+            <p class="fc-desc">Top domains &amp; latency trends.</p>
+            <div class="bar-list">
+              <div class="bar-row">
+                <span style="width:105px;">google.com</span>
+                <div class="bar-track"><div class="bar-fill" style="width:88%;"></div></div>
+              </div>
+              <div class="bar-row">
+                <span style="width:105px;">github.com</span>
+                <div class="bar-track"><div class="bar-fill" style="width:64%;"></div></div>
+              </div>
+              <div class="bar-row">
+                <span style="width:105px;">youtube.com</span>
+                <div class="bar-track"><div class="bar-fill" style="width:48%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SCENE 5: FINAL REVEAL (17.4 - 22.0s) ================= -->
+      <section id="scene-5" class="clip" data-start="17.4" data-duration="4.6" data-track-index="4">
+        <div class="s5-brand-lock" id="s5-brand">
+          <svg width="96" height="96" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="9" fill="#2563EB" />
+            <circle cx="18" cy="18" r="10" stroke="white" stroke-width="1.75" stroke-opacity="0.95" />
+            <ellipse cx="18" cy="18" rx="4.5" ry="10" stroke="white" stroke-width="1.5" stroke-opacity="0.85" />
+            <path d="M8.5 14.5H27.5" stroke="white" stroke-width="1.4" stroke-opacity="0.8" />
+            <path d="M8.5 21.5H27.5" stroke="white" stroke-width="1.4" stroke-opacity="0.8" />
+            <circle cx="25.5" cy="10.5" r="2.5" fill="#93C5FD" stroke="#2563EB" stroke-width="1.2" />
+          </svg>
+          <div class="s5-wordmark">DomainFlow</div>
+        </div>
+
+        <p id="s5-tagline">Understand the internet, one DNS query at a time.</p>
+
+        <div class="s5-mini-strip" id="s5-strip">
+          <span class="badge badge-blue">DNS Visualizer</span>
+          <span class="badge badge-amber">Cache Lab</span>
+          <span class="badge badge-green">Record Explorer</span>
+          <span class="badge badge-red">Failure Simulator</span>
+          <span class="badge">Analytics</span>
+        </div>
+
+        <div id="s5-cta">Explore DomainFlow.</div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Subtle audio-reactive/pulse breathing on background halo (120 BPM = 0.5s beat)
+      for (let t = 0.5; t < 21.5; t += 1.0) {
+        tl.to("#bg-halo", { scale: 1.08, opacity: 0.95, duration: 0.45, ease: "sine.inOut" }, t);
+        tl.to("#bg-halo", { scale: 1.0, opacity: 0.65, duration: 0.45, ease: "sine.inOut" }, t + 0.5);
+      }
+
+      // ===== SCENE 1: THE HOOK (0.0s - 3.2s) =====
+      tl.set("#root", { backgroundColor: "#161a26" }, 0);
+      tl.set("#s1-headline", { opacity: 0, y: 24 }, 0);
+      tl.set("#s1-browser", { opacity: 0, y: 36, scale: 0.96 }, 0);
+      tl.set("#s1-query-packet", { opacity: 0, x: 0, scale: 0.85 }, 0);
+
+      // Dark-to-light transition
+      tl.to("#root", { backgroundColor: "#f2f4f8", duration: 0.6, ease: "power2.out" }, 0.1);
+      tl.to("#s1-headline", { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.45);
+      tl.to("#s1-browser", { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.75);
+
+      // DNS query packet leaves browser
+      tl.to("#s1-query-packet", { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(1.7)" }, 1.8);
+      tl.to("#s1-query-packet", { x: 760, duration: 1.0, ease: "power2.in" }, 2.05);
+      tl.to("#scene-1", { opacity: 0, duration: 0.15 }, 3.05);
+
+      // ===== SCENE 2: PRODUCT REVEAL (3.2s - 6.2s) =====
+      tl.set("#scene-2", { opacity: 0 }, 3.15);
+      tl.set("#s2-header", { opacity: 0, y: 20 }, 3.2);
+      tl.set("#s2-dashboard", { opacity: 0, scale: 0.93, y: 28 }, 3.2);
+
+      tl.to("#scene-2", { opacity: 1, duration: 0.25 }, 3.2);
+      tl.to("#s2-header", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.25);
+      tl.to("#s2-dashboard", { opacity: 1, scale: 0.97, y: 0, duration: 0.55, ease: "power3.out" }, 3.45);
+      // Smooth zoom into dashboard
+      tl.to("#s2-dashboard", { scale: 1.04, duration: 1.8, ease: "power1.inOut" }, 4.1);
+      tl.to("#scene-2", { opacity: 0, duration: 0.15 }, 6.05);
+
+      // ===== SCENE 3: DNS RESOLUTION VISUALIZER (6.2s - 11.4s) =====
+      tl.set("#scene-3", { opacity: 0 }, 6.15);
+      tl.set("#s3-title", { opacity: 0, y: 20 }, 6.2);
+      tl.set("#viz-canvas", { opacity: 0, scale: 0.97 }, 6.2);
+      tl.set("#viz-packet", { x: 225, y: 340, xPercent: -50, yPercent: -50, scale: 0.8 }, 6.2);
+
+      tl.to("#scene-3", { opacity: 1, duration: 0.25 }, 6.2);
+      tl.to("#s3-title", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 6.25);
+      tl.to("#viz-canvas", { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 6.35);
+
+      // Helper to highlight a topology node cleanly
+      function highlightNode(selector, time) {
+        tl.to(selector, {
+          borderColor: "#2563eb",
+          backgroundColor: "#eef2ff",
+          scale: 1.03,
+          duration: 0.22,
+          ease: "power2.out"
+        }, time);
+      }
+
+      // beat-grid: hop 1 at 7.02s, hop 2 at 7.52s, hop 3 at 8.02s, hop 4 at 8.52s, hop 5 at 9.02s, hop 6 at 9.52s
+      highlightNode("#node-1", 7.02);
+      tl.to("#viz-packet", { x: 695, y: 340, scale: 1.1, duration: 0.42, ease: "power2.inOut" }, 7.08);
+      highlightNode("#node-2", 7.52);
+      tl.to("#viz-packet", { x: 1215, y: 140, duration: 0.42, ease: "power2.inOut" }, 7.58);
+      highlightNode("#node-3", 8.02);
+      tl.to("#viz-packet", { x: 1215, y: 340, duration: 0.42, ease: "power2.inOut" }, 8.08);
+      highlightNode("#node-4", 8.52);
+      tl.to("#viz-packet", { x: 1215, y: 540, duration: 0.42, ease: "power2.inOut" }, 8.58);
+      highlightNode("#node-5", 9.02);
+      tl.to("#viz-packet", { x: 225, y: 540, duration: 0.45, ease: "power2.inOut" }, 9.08);
+      highlightNode("#node-6", 9.52);
+
+      tl.to("#scene-3", { opacity: 0, duration: 0.2 }, 11.2);
+
+      // ===== SCENE 4: FEATURE SHOWCASE (11.4s - 17.4s) =====
+      tl.set("#scene-4", { opacity: 0 }, 11.35);
+      ["#fc-1", "#fc-2", "#fc-3", "#fc-4", "#fc-5"].forEach((id) => {
+        tl.set(id, { opacity: 0, y: 28, scale: 0.96 }, 11.4);
+      });
+
+      tl.to("#scene-4", { opacity: 1, duration: 0.25 }, 11.4);
+      // beat-grid: 11.52s, 12.02s, 12.52s, 13.01s, 13.51s (holds cleanly until 17.4s)
+      tl.to("#fc-1", { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }, 11.52);
+      tl.to("#fc-2", { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }, 12.02);
+      tl.to("#fc-3", { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }, 12.52);
+      tl.to("#fc-4", { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }, 13.01);
+      tl.to("#fc-5", { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }, 13.51);
+      tl.to("#scene-4", { opacity: 0, duration: 0.2 }, 17.2);
+
+      // ===== SCENE 5: FINAL REVEAL (17.4s - 22.0s) =====
+      tl.set("#scene-5", { opacity: 0 }, 17.35);
+      tl.set("#s5-brand", { opacity: 0, y: 24, scale: 0.94 }, 17.4);
+      tl.set("#s5-tagline", { opacity: 0, y: 18 }, 17.4);
+      tl.set("#s5-strip", { opacity: 0, y: 16 }, 17.4);
+      tl.set("#s5-cta", { opacity: 0, y: 16, scale: 0.95 }, 17.4);
+
+      tl.to("#scene-5", { opacity: 1, duration: 0.25 }, 17.4);
+      // beat-locked: 17.52s (strong_beat)
+      tl.to("#s5-brand", { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 17.52);
+      tl.to("#s5-tagline", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 18.02);
+      tl.to("#s5-strip", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 18.45);
+      tl.to("#s5-cta", { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 18.85);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

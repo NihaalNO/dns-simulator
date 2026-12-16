@@ -1,0 +1,1034 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 484 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "D:\\dns-simulator\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "D:\\dns-simulator\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-1",
+        "dataAttributes": {},
+        "sourceFile": "D:\\dns-simulator\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-2\"> is a timeline element that contains nested <div id=\"s2-header\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-2",
+        "dataAttributes": {},
+        "sourceFile": "D:\\dns-simulator\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-3\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-3",
+        "dataAttributes": {},
+        "sourceFile": "D:\\dns-simulator\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-4\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-4",
+        "dataAttributes": {},
+        "sourceFile": "D:\\dns-simulator\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-5\"> is a timeline element that contains nested <div id=\"s5-brand\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-5",
+        "dataAttributes": {},
+        "sourceFile": "D:\\dns-simulator\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 22,
+    "samples": [
+      1.222,
+      3.667,
+      6.111,
+      8.556,
+      11,
+      13.444,
+      15.889,
+      18.333,
+      20.778,
+      21.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.46:1; WCAG AA requires 4.5:1.",
+        "text": "Total DNS queries",
+        "fg": "rgb(226,232,240)",
+        "bg": "rgb(145,148,155)",
+        "ratio": 2.46,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(44,45,47)",
+        "large": false,
+        "selector": "div > section:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 211.20004272460938,
+          "y": 700.239990234375,
+          "width": 126.00250244140625,
+          "height": 17.6800537109375
+        },
+        "time": 6.111,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.82:1; WCAG AA requires 3:1.",
+        "text": "1,248",
+        "fg": "rgb(251,191,36)",
+        "bg": "rgb(145,148,155)",
+        "ratio": 1.82,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(91,69,13)",
+        "large": true,
+        "selector": "div > section:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 211.20004272460938,
+          "y": 728.3200073242188,
+          "width": 118.55999755859375,
+          "height": 47.84002685546875
+        },
+        "time": 6.111,
+        "times": [
+          6.111
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      1.222,
+      6.111,
+      11,
+      15.889,
+      20.778
+    ],
+    "checked": 103,
+    "passed": 101
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 91 text elements stay under it for 0.5 s or more, the smallest \"Query: google.com IN A\" at 12 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Query: google.com IN A",
+        "selector": "#node-1 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 204.48,
+          "y": 548.46,
+          "width": 157.48,
+          "height": 15.9
+        },
+        "time": 6.5,
+        "times": [
+          0.875,
+          0.875,
+          0.875,
+          0.875,
+          1.875,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          3.625,
+          6.375,
+          6.375,
+          6.375,
+          6.375,
+          6.375,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          11.5,
+          11.625,
+          11.625,
+          11.625,
+          11.625,
+          11.625,
+          11.625,
+          11.625,
+          12.125,
+          12.125,
+          12.125,
+          12.125,
+          12.125,
+          12.125,
+          12.125,
+          12.625,
+          12.625,
+          12.625,
+          12.625,
+          12.625,
+          12.625,
+          12.625,
+          12.625,
+          12.625,
+          13.125,
+          13.125,
+          13.125,
+          13.125,
+          13.125,
+          13.125,
+          13.125,
+          13.625,
+          13.625,
+          13.625,
+          13.625,
+          13.625,
+          13.625,
+          18.625,
+          18.625,
+          18.625,
+          18.625,
+          18.625
+        ],
+        "fontPx": 11.93,
+        "floorPx": 28,
+        "seconds": 4.875,
+        "elements": [
+          {
+            "selector": "#node-1 > span:nth-of-type(1)",
+            "text": "Query: google.com IN A",
+            "fontPx": 11.93,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-2 > span:nth-of-type(1)",
+            "text": "Cache MISS → Iterative",
+            "fontPx": 11.93,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-3 > span:nth-of-type(1)",
+            "text": "Referral → .com NS",
+            "fontPx": 11.93,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-4 > span:nth-of-type(1)",
+            "text": "Referral → ns1.google.com",
+            "fontPx": 11.93,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-5 > span:nth-of-type(1)",
+            "text": "Answer: 142.250.190.46",
+            "fontPx": 11.93,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-6 > span:nth-of-type(1)",
+            "text": "NOERROR • TTL 300s",
+            "fontPx": 11.93,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.app-topbar > span:nth-of-type(1)",
+            "text": "dnspython live",
+            "fontPx": 12.46,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.dash-title-row > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "New DNS lookup",
+            "fontPx": 12.46,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.dash-title-row > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Open visualizer",
+            "fontPx": 12.46,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.browser-top > span:nth-of-type(1)",
+            "text": "UDP/53",
+            "fontPx": 12.8,
+            "time": 0.875,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#fc-1 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Visualizer",
+            "fontPx": 12.8,
+            "time": 11.625,
+            "seconds": 5.75
+          },
+          {
+            "selector": "div.mode-box.active > div:nth-of-type(2)",
+            "text": "Resolver chases Root → TLD → Auth",
+            "fontPx": 12.8,
+            "time": 11.625,
+            "seconds": 5.75
+          },
+          {
+            "selector": "div.mode-split > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Client follows NS referrals directly",
+            "fontPx": 12.8,
+            "time": 11.625,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#fc-2 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "TTL & Benchmark",
+            "fontPx": 12.8,
+            "time": 12.125,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#fc-3 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Live dnspython",
+            "fontPx": 12.8,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#fc-4 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Isolated Lab",
+            "fontPx": 12.82,
+            "time": 13.125,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#fc-5 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Telemetry",
+            "fontPx": 12.82,
+            "time": 13.625,
+            "seconds": 3.75
+          },
+          {
+            "selector": "div.bar-list > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "google.com",
+            "fontPx": 12.82,
+            "time": 13.625,
+            "seconds": 3.75
+          },
+          {
+            "selector": "div.bar-list > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "github.com",
+            "fontPx": 12.82,
+            "time": 13.625,
+            "seconds": 3.75
+          },
+          {
+            "selector": "div.bar-list > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "youtube.com",
+            "fontPx": 12.82,
+            "time": 13.625,
+            "seconds": 3.75
+          },
+          {
+            "selector": "div.s3-controls > span:nth-of-type(1)",
+            "text": "Domain: google.com",
+            "fontPx": 13,
+            "time": 6.375,
+            "seconds": 5
+          },
+          {
+            "selector": "div.s3-controls > span:nth-of-type(2)",
+            "text": "Type: A",
+            "fontPx": 13,
+            "time": 6.375,
+            "seconds": 5
+          },
+          {
+            "selector": "div.s3-controls > span:nth-of-type(3)",
+            "text": "Mode: Recursive (RD=1)",
+            "fontPx": 13,
+            "time": 6.375,
+            "seconds": 5
+          },
+          {
+            "selector": "div.s4-header > span:nth-of-type(1)",
+            "text": "5 Interactive Modules",
+            "fontPx": 13,
+            "time": 11.5,
+            "seconds": 5.875
+          },
+          {
+            "selector": "#s5-strip > span:nth-of-type(1)",
+            "text": "DNS Visualizer",
+            "fontPx": 13,
+            "time": 18.625,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#s5-strip > span:nth-of-type(2)",
+            "text": "Cache Lab",
+            "fontPx": 13,
+            "time": 18.625,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#s5-strip > span:nth-of-type(3)",
+            "text": "Record Explorer",
+            "fontPx": 13,
+            "time": 18.625,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#s5-strip > span:nth-of-type(4)",
+            "text": "Failure Simulator",
+            "fontPx": 13,
+            "time": 18.625,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#s5-strip > span:nth-of-type(5)",
+            "text": "Analytics",
+            "fontPx": 13,
+            "time": 18.625,
+            "seconds": 3.375
+          },
+          {
+            "selector": "span.app-nav-item.active",
+            "text": "Dashboard",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.app-nav > span:nth-of-type(2)",
+            "text": "Lookup",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.app-nav > span:nth-of-type(3)",
+            "text": "Visualizer",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.app-nav > span:nth-of-type(4)",
+            "text": "Cache",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.app-nav > span:nth-of-type(5)",
+            "text": "Records",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.app-nav > span:nth-of-type(6)",
+            "text": "Failures",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.app-nav > span:nth-of-type(7)",
+            "text": "Analytics",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "span.quick-btn.active",
+            "text": "google.com",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.quick-btns > span:nth-of-type(2)",
+            "text": "youtube.com",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.quick-btns > span:nth-of-type(3)",
+            "text": "github.com",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.quick-btns > span:nth-of-type(4)",
+            "text": "instagram.com",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.kpi-box.dark > div:nth-of-type(1)",
+            "text": "Total DNS queries",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.kpi-grid > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Avg latency",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.kpi-grid > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "Cache hit rate",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.kpi-grid > div:nth-of-type(4) > div:nth-of-type(1)",
+            "text": "Protocol simulations",
+            "fontPx": 13.42,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.browser-tab",
+            "text": "New Tab — DNS Stub Resolver",
+            "fontPx": 13.78,
+            "time": 0.875,
+            "seconds": 2.25
+          },
+          {
+            "selector": "span.lock-pill",
+            "text": "HTTPS",
+            "fontPx": 13.78,
+            "time": 0.875,
+            "seconds": 2.25
+          },
+          {
+            "selector": "span.rec-pill.hi",
+            "text": "A",
+            "fontPx": 13.78,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.record-pills > span:nth-of-type(2)",
+            "text": "AAAA",
+            "fontPx": 13.78,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.record-pills > span:nth-of-type(3)",
+            "text": "CNAME",
+            "fontPx": 13.78,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.record-pills > span:nth-of-type(4)",
+            "text": "MX",
+            "fontPx": 13.78,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.record-pills > span:nth-of-type(5)",
+            "text": "NS",
+            "fontPx": 13.78,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.record-pills > span:nth-of-type(6)",
+            "text": "TXT",
+            "fontPx": 13.78,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.failure-list > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "DNS timeout",
+            "fontPx": 13.81,
+            "time": 13.125,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.failure-list > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "UDP/53 drop",
+            "fontPx": 13.81,
+            "time": 13.125,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.failure-list > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "NXDOMAIN / SERVFAIL",
+            "fontPx": 13.81,
+            "time": 13.125,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.failure-list > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "DNSSEC / Zone",
+            "fontPx": 13.81,
+            "time": 13.125,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#node-1 > div:nth-of-type(2)",
+            "text": "Stub resolver",
+            "fontPx": 13.92,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-2 > div:nth-of-type(2)",
+            "text": "8.8.8.8 / ISP resolver",
+            "fontPx": 13.92,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-3 > div:nth-of-type(2)",
+            "text": "a.root-servers.net (.)",
+            "fontPx": 13.92,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-4 > div:nth-of-type(2)",
+            "text": ".com / .org / .io",
+            "fontPx": 13.92,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-5 > div:nth-of-type(2)",
+            "text": "Zone holder (AA=1)",
+            "fontPx": 13.92,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-6 > div:nth-of-type(2)",
+            "text": "Ready for TCP/TLS",
+            "fontPx": 13.92,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.quick-lookup-bar > span:nth-of-type(1)",
+            "text": "Run live DNS lookup:",
+            "fontPx": 14.38,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "#fc-1 > p:nth-of-type(1)",
+            "text": "Switch resolution modes to compare full resolver delegation against step-by-step client referrals.",
+            "fontPx": 14.77,
+            "time": 11.625,
+            "seconds": 5.75
+          },
+          {
+            "selector": "div.mode-box.active > div:nth-of-type(1)",
+            "text": "Recursive (RD=1)",
+            "fontPx": 14.77,
+            "time": 11.625,
+            "seconds": 5.75
+          },
+          {
+            "selector": "div.mode-split > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Iterative (RD=0)",
+            "fontPx": 14.77,
+            "time": 11.625,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#fc-2 > p:nth-of-type(1)",
+            "text": "Inspect live backend cache entries, override TTLs, simulate expiration, and benchmark HIT vs MISS latency.",
+            "fontPx": 14.77,
+            "time": 12.125,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#fc-2 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "github.com • A",
+            "fontPx": 14.77,
+            "time": 12.125,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#fc-2 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "TTL: 58s",
+            "fontPx": 14.77,
+            "time": 12.125,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#fc-2 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Uncached MISS: 42.1 ms",
+            "fontPx": 14.77,
+            "time": 12.125,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#fc-2 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Cached HIT: 1.4 ms",
+            "fontPx": 14.77,
+            "time": 12.125,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#fc-3 > p:nth-of-type(1)",
+            "text": "Inspect all forward & reverse DNS record types with parsed priorities and TTLs.",
+            "fontPx": 14.77,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#fc-4 > p:nth-of-type(1)",
+            "text": "Timeout, NXDOMAIN & SERVFAIL lab.",
+            "fontPx": 14.8,
+            "time": 13.125,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#fc-5 > p:nth-of-type(1)",
+            "text": "Top domains & latency trends.",
+            "fontPx": 14.8,
+            "time": 13.625,
+            "seconds": 3.75
+          },
+          {
+            "selector": "div.dash-title-row > div:nth-of-type(1) > p:nth-of-type(1)",
+            "text": "Live overview of your DNS lookups, cache performance, and protocol simulations.",
+            "fontPx": 15.34,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "#s1-query-packet > span:nth-of-type(2)",
+            "text": "DNS QUERY: google.com IN A",
+            "fontPx": 16.62,
+            "time": 1.875,
+            "seconds": 1.25
+          },
+          {
+            "selector": "#node-1 > div:nth-of-type(1)",
+            "text": "1. Client / Browser",
+            "fontPx": 17.89,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-2 > div:nth-of-type(1)",
+            "text": "2. Recursive DNS Resolver",
+            "fontPx": 17.89,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-3 > div:nth-of-type(1)",
+            "text": "3. Root DNS Server",
+            "fontPx": 17.89,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-4 > div:nth-of-type(1)",
+            "text": "4. TLD DNS Server",
+            "fontPx": 17.89,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-5 > div:nth-of-type(1)",
+            "text": "5. Authoritative DNS Server",
+            "fontPx": 17.89,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#node-6 > div:nth-of-type(1)",
+            "text": "6. Final IP Address",
+            "fontPx": 17.89,
+            "time": 6.5,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.s3-status-bar > span:nth-of-type(1)",
+            "text": "TRACE: Browser → Recursive Resolver → Root (.) → TLD (.com) → Authoritative (AA=1) → 142.250.190.46",
+            "fontPx": 18,
+            "time": 6.375,
+            "seconds": 5
+          },
+          {
+            "selector": "div.s3-status-bar > span:nth-of-type(2)",
+            "text": "NOERROR • 6/6 HOPS",
+            "fontPx": 18,
+            "time": 6.375,
+            "seconds": 5
+          },
+          {
+            "selector": "div.app-brand > span:nth-of-type(1)",
+            "text": "DomainFlow",
+            "fontPx": 21.09,
+            "time": 3.625,
+            "seconds": 2.5
+          },
+          {
+            "selector": "div.go-btn",
+            "text": "Resolve →",
+            "fontPx": 21.66,
+            "time": 0.875,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#fc-1 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Recursive vs. Iterative",
+            "fontPx": 23.63,
+            "time": 11.625,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#fc-2 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "DNS Cache Lab",
+            "fontPx": 23.63,
+            "time": 12.125,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#fc-3 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "DNS Record Explorer",
+            "fontPx": 23.63,
+            "time": 12.625,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#fc-4 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "DNS Failure Simulator",
+            "fontPx": 23.67,
+            "time": 13.125,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#fc-5 > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Analytics Dashboard",
+            "fontPx": 23.67,
+            "time": 13.625,
+            "seconds": 3.75
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 176
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

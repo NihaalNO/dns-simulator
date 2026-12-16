@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "historyId": "bd85b6fb-41bb-46c8-879a-9fc2ce92daf1",
+  "currentRevision": "80b76b8e-33e2-4dc0-b395-9dd91e0e12ec",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "7aceedd0bf70429a92b51b3574c17287dd1fad5cf5f820bf4bf2807ba6f44fd8",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\7a\\7aceedd0bf70429a92b51b3574c17287dd1fad5cf5f820bf4bf2807ba6f44fd8"
+    },
+    "CLAUDE.md": {
+      "hash": "90a2f8510f7b1bd050abdcb843fd702e4618d17ee3209b92e0406c9c5330b1bc",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\90\\90a2f8510f7b1bd050abdcb843fd702e4618d17ee3209b92e0406c9c5330b1bc"
+    },
+    "assets/sfx/impact/impactBell_heavy_000.ogg": {
+      "hash": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\94\\94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+    },
+    "assets/sfx/impact/impactSoft_medium_001.ogg": {
+      "hash": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\76\\7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    "assets/sfx/interface/click_002.ogg": {
+      "hash": "adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\ad\\adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c"
+    },
+    "assets/sfx/interface/click_003.ogg": {
+      "hash": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\2f\\2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    "assets/sfx/interface/click_005.ogg": {
+      "hash": "a3ee7ebb036bc3cdc218ae52bb27548c4f49bcf07505274f8b61b1af8236acc2",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\a3\\a3ee7ebb036bc3cdc218ae52bb27548c4f49bcf07505274f8b61b1af8236acc2"
+    },
+    "assets/sfx/interface/drop_001.ogg": {
+      "hash": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\69\\692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+    },
+    "assets/sfx/interface/switch_007.ogg": {
+      "hash": "eeaf60c2abc7e1b715e2b032401bcbf6b3753b77f96b238f861a034a75515967",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\ee\\eeaf60c2abc7e1b715e2b032401bcbf6b3753b77f96b238f861a034a75515967"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "df71ec816b2ff304aa7f5f8f4acd2ae0be29e429d81faf01d8ef7e740e582100",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\df\\df71ec816b2ff304aa7f5f8f4acd2ae0be29e429d81faf01d8ef7e740e582100"
+    },
+    "meta.json": {
+      "hash": "40e1585b02b3508450f29d7aa281f276ae8a57862bbb03dc267793cb0761ce37",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\40\\40e1585b02b3508450f29d7aa281f276ae8a57862bbb03dc267793cb0761ce37"
+    },
+    "package.json": {
+      "hash": "53ae7e3831468eb823550de5df30e425c325af879c2a644a10a29ffb8548ef42",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\53\\53ae7e3831468eb823550de5df30e425c325af879c2a644a10a29ffb8548ef42"
+    },
+    "assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3": {
+      "hash": "aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f",
+      "content": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\aa\\aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f"
+    }
+  },
+  "revisions": {
+    "80b76b8e-33e2-4dc0-b395-9dd91e0e12ec": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797365180367,
+      "endedAt": 1797365180371,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\75\\75682ffc74ef011f9a5bc4a550ae1724309331e4218431b9dd8d6bca539e6db5",
+          "after": "C:\\Users\\odath\\.cache\\hyperframes\\history\\bd85b6fb-41bb-46c8-879a-9fc2ce92daf1\\blobs\\df\\df71ec816b2ff304aa7f5f8f4acd2ae0be29e429d81faf01d8ef7e740e582100"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "80b76b8e-33e2-4dc0-b395-9dd91e0e12ec",
+      "id": "e7b045ee-9a24-4b96-a9d5-a85b02fd3b97"
+    },
+    "revisions": {
+      "80b76b8e-33e2-4dc0-b395-9dd91e0e12ec": [
+        {
+          "id": "e7b045ee-9a24-4b96-a9d5-a85b02fd3b97",
+          "scope": "project",
+          "report": "D:\\dns-simulator\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\e7b045ee-9a24-4b96-a9d5-a85b02fd3b97.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797365190850,
+          "contentHash": "3080168a9e3d7c6280326b17beaeaaafc62c17a49cd892f0d08a7b0fef308e29",
+          "revision": "80b76b8e-33e2-4dc0-b395-9dd91e0e12ec",
+          "inputFingerprint": "e9aef20372f7447c088ea237dd45b9c91d5352341c9f2dd32c02bc79908064f7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "2d1fd13f-2f50-4593-9a0a-6a20e7a6e650",
+        "scope": "project",
+        "report": "D:\\dns-simulator\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\2d1fd13f-2f50-4593-9a0a-6a20e7a6e650.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1797365137308,
+        "contentHash": "404b6a03fb3b7088528f5c8f5336b82d2c5518cf90af95cb319008a7e0540824",
+        "revision": null,
+        "inputFingerprint": "257caaf62c606dc76335e62cb74717337b3d04aa1392b76ab5e6df59016285fe",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "2b4c3d7c-00bb-4b16-ad71-94ad7e9e078f",
+      "completedAt": 1797365249759,
+      "output": "D:\\dns-simulator\\brag-output\\brag.mp4",
+      "status": "completed",
+      "revision": "80b76b8e-33e2-4dc0-b395-9dd91e0e12ec"
+    },
+    "retainedRevisions": [
+      "80b76b8e-33e2-4dc0-b395-9dd91e0e12ec"
+    ]
+  }
+}
