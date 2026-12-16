@@ -392,3 +392,33 @@ def test_auth_signup_login_me_and_logout():
         headers={"Authorization": f"Bearer {new_token}"},
     )
     assert dns_after.status_code == 401
+
+
+def test_cors_preflight_for_production_vercel_and_localhost():
+    for origin in ("https://dns-simulator-iota.vercel.app", "http://localhost:5173"):
+        for endpoint in ("/api/auth/login", "/api/auth/signup"):
+            res = client.options(
+                endpoint,
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "Content-Type, Authorization",
+                },
+            )
+            assert res.status_code == 200
+            assert res.headers.get("access-control-allow-origin") == origin
+            assert res.headers.get("access-control-allow-credentials") == "true"
+            allowed_methods = res.headers.get("access-control-allow-methods", "")
+            for method in ("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"):
+                assert method in allowed_methods
+
+    # Disallowed origin must not be echoed back
+    bad_res = client.options(
+        "/api/auth/login",
+        headers={
+            "Origin": "https://unauthorized-origin.example.com",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type",
+        },
+    )
+    assert "access-control-allow-origin" not in bad_res.headers
