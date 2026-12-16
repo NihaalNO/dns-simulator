@@ -129,23 +129,51 @@ class DatabaseManager:
         self.engine = None
         self.SessionLocal: Optional[sessionmaker[Session]] = None
         self.connected = False
+        self.configured = False
+        self.last_error: Optional[str] = None
         self._init_connection()
+
+    @staticmethod
+    def _normalize_db_url(raw_url: str) -> str:
+        url = raw_url.strip()
+        if url.startswith("postgres://"):
+            url = "postgresql+psycopg://" + url[len("postgres://") :]
+        elif url.startswith("postgresql://"):
+            url = "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
 
     def _init_connection(self) -> None:
         settings = get_settings()
-        db_url = (settings.database_url or "").strip()
-        if not db_url:
-            logger.info("DATABASE_URL not set. Running in Local Demonstration Mode (in-memory persistence).")
+        raw_url = (settings.database_url or "").strip()
+        if not raw_url:
+            self.configured = False
+            logger.info("DATABASE_URL not set. Running in-memory persistence.")
             return
+
+        self.configured = True
+        db_url = self._normalize_db_url(raw_url)
+        connect_args: Dict[str, Any] = {}
+        if db_url.startswith("postgresql+psycopg://"):
+            # Disable server-side prepared statements for Supabase PgBouncer transaction pooler (:6543)
+            connect_args["prepare_threshold"] = None
+
         try:
-            self.engine = create_engine(db_url, pool_pre_ping=True, pool_size=5, max_overflow=10)
+            self.engine = create_engine(
+                db_url,
+                pool_pre_ping=True,
+                pool_size=5,
+                max_overflow=10,
+                connect_args=connect_args,
+            )
             with self.engine.connect() as conn:
                 conn.execute(text("SELECT 1"))
             self.SessionLocal = sessionmaker(bind=self.engine, autoflush=False, autocommit=False)
             self.connected = True
+            self.last_error = None
             logger.info("Connected to PostgreSQL database successfully.")
         except Exception as exc:
-            logger.warning("Failed to connect to PostgreSQL (%s). Falling back to Local Demonstration Mode.", exc)
+            self.last_error = type(exc).__name__
+            logger.warning("Failed to connect to PostgreSQL (%s). Falling back to in-memory persistence.", exc)
             self.engine = None
             self.SessionLocal = None
             self.connected = False

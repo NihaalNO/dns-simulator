@@ -212,6 +212,8 @@ class HealthResponse(BaseModel):
     service: str
     version: str
     database_connected: bool
+    database_configured: bool = False
+    database_error: Optional[str] = None
     persistence_mode: str
     default_resolver: str
     timestamp: datetime

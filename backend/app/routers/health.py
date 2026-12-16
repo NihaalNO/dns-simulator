@@ -17,6 +17,8 @@ def health_check() -> HealthResponse:
         service="DomainFlow API",
         version="1.0.0",
         database_connected=db_manager.connected,
+        database_configured=db_manager.configured,
+        database_error=db_manager.last_error,
         persistence_mode=storage_service.persistence_mode,
         default_resolver=settings.default_dns_resolver,
         timestamp=datetime.now(timezone.utc),
