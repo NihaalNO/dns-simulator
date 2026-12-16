@@ -422,3 +422,77 @@ def test_cors_preflight_for_production_vercel_and_localhost():
         },
     )
     assert "access-control-allow-origin" not in bad_res.headers
+
+
+def test_supabase_google_oauth_signup_login_and_error_handling():
+    # Unconfigured backend returns 503
+    with patch("app.services.auth_service.get_settings") as mock_settings:
+        mock_settings.return_value = SimpleNamespace(supabase_url="", supabase_anon_key="")
+        unconf = client.post(
+            "/api/auth/oauth/supabase",
+            json={"access_token": "fake-supabase-jwt-token"},
+        )
+        assert unconf.status_code == 503
+
+    with patch("app.services.auth_service.get_settings") as mock_settings:
+        mock_settings.return_value = SimpleNamespace(
+            supabase_url="https://demo.supabase.co",
+            supabase_anon_key="anon-key-123",
+        )
+
+        # 1. New Google user -> creates user and returns DomainFlow token
+        mock_ok = SimpleNamespace(
+            status_code=200,
+            json=lambda: {
+                "id": "supa-uuid-1",
+                "email": "google.user@gmail.com",
+                "user_metadata": {"full_name": "Google User"},
+            },
+        )
+        with patch("httpx.get", return_value=mock_ok):
+            res1 = client.post(
+                "/api/auth/oauth/supabase",
+                json={"access_token": "valid-google-oauth-token"},
+            )
+            assert res1.status_code == 200
+            body1 = res1.json()
+            assert body1["user"]["email"] == "google.user@gmail.com"
+            assert body1["user"]["full_name"] == "Google User"
+            user_id_1 = body1["user"]["id"]
+
+            # Token works on protected endpoint
+            me_res = client.get(
+                "/api/auth/me",
+                headers={"Authorization": f"Bearer {body1['access_token']}"},
+            )
+            assert me_res.status_code == 200
+
+        # 2. Existing Google user signs in again -> reuses same user ID (no duplicate)
+        with patch("httpx.get", return_value=mock_ok):
+            res2 = client.post(
+                "/api/auth/oauth/supabase",
+                json={"access_token": "valid-google-oauth-token-2"},
+            )
+            assert res2.status_code == 200
+            assert res2.json()["user"]["id"] == user_id_1
+
+        # 3. Invalid/expired Supabase token -> 401
+        mock_401 = SimpleNamespace(status_code=401, json=lambda: {"error": "invalid"})
+        with patch("httpx.get", return_value=mock_401):
+            bad = client.post(
+                "/api/auth/oauth/supabase",
+                json={"access_token": "expired-google-oauth-token"},
+            )
+            assert bad.status_code == 401
+
+        # 4. Missing email from Google -> 400
+        mock_no_email = SimpleNamespace(
+            status_code=200,
+            json=lambda: {"id": "supa-uuid-2", "user_metadata": {"full_name": "No Email"}},
+        )
+        with patch("httpx.get", return_value=mock_no_email):
+            no_email = client.post(
+                "/api/auth/oauth/supabase",
+                json={"access_token": "valid-token-no-email"},
+            )
+            assert no_email.status_code == 400

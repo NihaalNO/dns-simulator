@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { api, AUTH_TOKEN_KEY, UNAUTHORIZED_EVENT } from "../lib/api";
+import { supabase } from "../lib/supabase";
 import type { AuthUser } from "../types/dns";
 
 interface AuthContextValue {
@@ -8,6 +9,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (fullName: string, email: string, password: string) => Promise<void>;
+  completeOAuthLogin: (supabaseAccessToken: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -70,6 +72,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(res.user);
   };
 
+  const completeOAuthLogin = async (supabaseAccessToken: string) => {
+    const res = await api.exchangeSupabaseOAuth(supabaseAccessToken);
+    localStorage.setItem(AUTH_TOKEN_KEY, res.access_token);
+    setToken(res.access_token);
+    setUser(res.user);
+  };
+
   const logout = async () => {
     if (token) {
       try {
@@ -78,13 +87,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // ignore network error on logout
       }
     }
+    if (supabase) {
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        // ignore Supabase signOut error
+      }
+    }
     localStorage.removeItem(AUTH_TOKEN_KEY);
     setToken(null);
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, signup, logout }}>
+    <AuthContext.Provider
+      value={{ user, token, loading, login, signup, completeOAuthLogin, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
